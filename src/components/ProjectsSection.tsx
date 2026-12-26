@@ -1,9 +1,36 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { PROJECTS, ProjectItem } from '../data/portfolioData';
 
-export const ProjectsSection: React.FC = () => {
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+interface ProjectsSectionProps {
+  selectedProjectId: string | null;
+  onSelectProjectId: (id: string | null) => void;
+}
+
+export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
+  selectedProjectId,
+  onSelectProjectId,
+}) => {
+  const selectedProject: ProjectItem | null =
+    PROJECTS.find((p) => p.id === selectedProjectId) ?? null;
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onSelectProjectId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedProject, onSelectProjectId]);
 
   return (
     <section id="projects" className="section-band" aria-label="Projects">
@@ -45,7 +72,7 @@ export const ProjectsSection: React.FC = () => {
               <button
                 type="button"
                 className="editorial-btn"
-                onClick={() => setSelectedProject(project)}
+                onClick={() => onSelectProjectId(project.id)}
               >
                 <span>Inspect Architecture</span>
                 <ArrowUpRight size={14} />
@@ -61,7 +88,7 @@ export const ProjectsSection: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label={`${selectedProject.title} Architecture`}
-          onClick={() => setSelectedProject(null)}
+          onClick={() => onSelectProjectId(null)}
         >
           <div
             className="glass-card-strong drawer-panel"
@@ -76,7 +103,7 @@ export const ProjectsSection: React.FC = () => {
               <button
                 type="button"
                 className="drawer-close"
-                onClick={() => setSelectedProject(null)}
+                onClick={() => onSelectProjectId(null)}
                 aria-label="Close architecture drawer"
               >
                 <X size={16} />

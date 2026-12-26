@@ -12,6 +12,7 @@ export const App: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
   const [experienceTrack, setExperienceTrack] = useState<'ai' | 'network'>('ai');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [grainLabel, setGrainLabel] = useState('120,000 GRAINS');
 
   useEffect(() => {
@@ -44,15 +45,21 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navigateToSection = useCallback((id: SectionId, track?: 'ai' | 'network') => {
-    if (track) {
-      setExperienceTrack(track);
-    }
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
+  const navigateToSection = useCallback(
+    (id: SectionId, track?: 'ai' | 'network', projectId?: string) => {
+      if (track) {
+        setExperienceTrack(track);
+      }
+      if (projectId) {
+        setSelectedProjectId(projectId);
+      }
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    []
+  );
 
   const handleTierDetected = useCallback((label: string) => {
     setGrainLabel(label);
@@ -78,7 +85,10 @@ export const App: React.FC = () => {
             track={experienceTrack}
             onChangeTrack={setExperienceTrack}
           />
-          <ProjectsSection />
+          <ProjectsSection
+            selectedProjectId={selectedProjectId}
+            onSelectProjectId={setSelectedProjectId}
+          />
           <SkillsSection />
           <ContactSection />
         </main>

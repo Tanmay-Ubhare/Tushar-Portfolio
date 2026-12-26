@@ -1,5 +1,6 @@
 import React from 'react';
-import { CAMPUS_VLAN_PLAN, EXPERIENCES } from '../data/portfolioData';
+import { ArrowUpRight } from 'lucide-react';
+import { CAMPUS_VLAN_PLAN, EXPERIENCES, RESUMES } from '../data/portfolioData';
 
 interface ExperienceSectionProps {
   track: 'ai' | 'network';
@@ -11,6 +12,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
   onChangeTrack,
 }) => {
   const activeExp = EXPERIENCES.find((item) => item.track === track) ?? EXPERIENCES[0];
+  const resumeLink = RESUMES.find((r) => r.id === track) ?? RESUMES[0];
 
   return (
     <section id="experience" className="section-band" aria-label="Experience">
@@ -20,25 +22,37 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
           <h2 className="section-title">Selected Roles</h2>
         </div>
 
-        <div className="tab-row" role="tablist" aria-label="Experience tracks">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={track === 'ai'}
-            className={`tab-link ${track === 'ai' ? 'active' : ''}`}
-            onClick={() => onChangeTrack('ai')}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 20 }}>
+          <div className="tab-row" role="tablist" aria-label="Experience tracks">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={track === 'ai'}
+              className={`tab-link ${track === 'ai' ? 'active' : ''}`}
+              onClick={() => onChangeTrack('ai')}
+            >
+              AI &amp; Full-Stack
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={track === 'network'}
+              className={`tab-link ${track === 'network' ? 'active' : ''}`}
+              onClick={() => onChangeTrack('network')}
+            >
+              Networking &amp; Infra
+            </button>
+          </div>
+
+          <a
+            href={resumeLink.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-link"
           >
-            AI &amp; Full-Stack
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={track === 'network'}
-            className={`tab-link ${track === 'network' ? 'active' : ''}`}
-            onClick={() => onChangeTrack('network')}
-          >
-            Networking &amp; Infra
-          </button>
+            <span>{resumeLink.label}</span>
+            <ArrowUpRight size={13} />
+          </a>
         </div>
       </div>
 

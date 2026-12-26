@@ -59,6 +59,7 @@ export interface BeaconNode {
   meta: string;
   targetSection: SectionId;
   experienceTrack?: 'ai' | 'network';
+  projectId?: string;
 }
 
 export const BEACON_NODES: BeaconNode[] = [
@@ -68,6 +69,7 @@ export const BEACON_NODES: BeaconNode[] = [
     title: 'AR Eliza · On-Prem LLM',
     meta: 'Llama 3 · LayoutLMv3 · SAP ERP Sync',
     targetSection: 'projects',
+    projectId: 'ar-eliza',
   },
   {
     id: 'rlfb-ai',
@@ -91,8 +93,22 @@ export const BEACON_NODES: BeaconNode[] = [
     title: 'Advocate Assistant',
     meta: 'Legal Research · Case Vault · Diary',
     targetSection: 'projects',
+    projectId: 'advocate-assistant',
   },
 ];
+
+export const RESUMES = [
+  {
+    id: 'ai',
+    label: 'AI & Full-Stack Résumé',
+    href: '/Tushar_Suryawanshi_AI_SWE_Resume.pdf',
+  },
+  {
+    id: 'network',
+    label: 'Networking & Infra Résumé',
+    href: '/Tushar_Suryawanshi_Networking_Resume.pdf',
+  },
+] as const;
 
 export const PROFILE = {
   name: 'Tushar Suryawanshi',

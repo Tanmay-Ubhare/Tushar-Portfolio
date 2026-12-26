@@ -7,7 +7,7 @@ export const ContactSection: React.FC = () => {
   const [senderName, setSenderName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'fallback'>('idle');
 
   const handleCopy = async (text: string, key: 'email' | 'phone') => {
     try {
@@ -19,15 +19,42 @@ export const ContactSection: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!senderName.trim() || !senderEmail.trim() || !message.trim()) return;
-    setSent(true);
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${senderName.trim()}`);
+  const openMailFallback = () => {
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${senderName.trim() || 'Visitor'}`);
     const body = encodeURIComponent(
       `From: ${senderName.trim()} (${senderEmail.trim()})\n\n${message.trim()}`
     );
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!senderName.trim() || !senderEmail.trim() || !message.trim()) return;
+
+    setStatus('sending');
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: senderName.trim(),
+          email: senderEmail.trim(),
+          message: message.trim(),
+          _subject: `Portfolio Inquiry from ${senderName.trim()}`,
+        }),
+      });
+      if (!res.ok) throw new Error('Delivery failed');
+      setStatus('sent');
+      setSenderName('');
+      setSenderEmail('');
+      setMessage('');
+    } catch {
+      setStatus('fallback');
+      openMailFallback();
+    }
   };
 
   return (
@@ -86,7 +113,7 @@ export const ContactSection: React.FC = () => {
             </div>
           </div>
 
-          <form className="editorial-col-side contact-form" onSubmit={handleSubmit}>
+          <form className="editorial-col-side contact-form" onSubmit={(e) => void handleSubmit(e)}>
             <div className="side-heading">Send a Note</div>
 
             <label className="field-label">
@@ -125,11 +152,38 @@ export const ContactSection: React.FC = () => {
               />
             </label>
 
-            <div style={{ marginTop: 8 }}>
-              <button type="submit" className="editorial-btn" style={{ width: 'auto', padding: '11px 24px' }}>
-                <span>{sent ? 'Mail Client Opened' : 'Send Message'}</span>
-                <ArrowUpRight size={14} />
+            <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+              <button
+                type="submit"
+                className="editorial-btn"
+                disabled={status === 'sending'}
+                style={{ width: 'auto', padding: '11px 24px' }}
+              >
+                <span>
+                  {status === 'sending'
+                    ? 'Sending...'
+                    : status === 'sent'
+                    ? 'Message Sent'
+                    : 'Send Message'}
+                </span>
+                {status === 'sent' ? <Check size={14} /> : <ArrowUpRight size={14} />}
               </button>
+
+              {status === 'sent' && (
+                <span className="hairline-sub" style={{ marginTop: 0, color: 'var(--gold)' }}>
+                  Delivered to {PROFILE.email}
+                </span>
+              )}
+              {status === 'fallback' && (
+                <button
+                  type="button"
+                  onClick={openMailFallback}
+                  className="inline-link"
+                  style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+                >
+                  Open Email App →
+                </button>
+              )}
             </div>
           </form>
         </div>

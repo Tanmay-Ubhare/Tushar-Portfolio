@@ -1,28 +1,71 @@
-import React, { useState } from 'react';
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, Maximize2 } from 'lucide-react';
-import { BEACON_NODES, PROFILE, SectionId } from '../data/portfolioData';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowDownRight,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  FileText,
+  Maximize2,
+} from 'lucide-react';
+import { BEACON_NODES, PROFILE, RESUMES, SectionId } from '../data/portfolioData';
 import { HeroCarouselArtwork } from './HeroCarouselArtwork';
 
 interface HeroSectionProps {
-  onNavigate: (id: SectionId, track?: 'ai' | 'network') => void;
+  onNavigate: (id: SectionId, track?: 'ai' | 'network', projectId?: string) => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
   const [slideIdx, setSlideIdx] = useState(0);
-  const [copied, setCopied] = useState<'email' | 'phone' | null>(null);
+  const [copied, setCopied] = useState<'email' | null>(null);
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const resumeMenuRef = useRef<HTMLDivElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const total = BEACON_NODES.length;
   const activeSlide = BEACON_NODES[slideIdx];
   const prevIdx = (slideIdx - 1 + total) % total;
   const nextIdx = (slideIdx + 1) % total;
 
-  const copyValue = async (value: string, field: 'email' | 'phone') => {
+  useEffect(() => {
+    if (!resumeOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (resumeMenuRef.current && !resumeMenuRef.current.contains(e.target as Node)) {
+        setResumeOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setResumeOpen(false);
+    };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [resumeOpen]);
+
+  const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(value);
-      setCopied(field);
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied('email');
       setTimeout(() => setCopied(null), 1600);
     } catch {
       // Ignore clipboard failure
+    }
+  };
+
+  const openActiveSlide = () => {
+    onNavigate(activeSlide.targetSection, activeSlide.experienceTrack, activeSlide.projectId);
+  };
+
+  const onCarouselKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setSlideIdx(prevIdx);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setSlideIdx(nextIdx);
     }
   };
 
@@ -55,22 +98,45 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           </button>
 
           <div className="hero-inline-links">
-            <button
-              type="button"
-              onClick={() => void copyValue(PROFILE.email, 'email')}
-              title={`Copy ${PROFILE.email}`}
-            >
-              <span>{copied === 'email' ? 'Email Copied' : 'Email'}</span>
-              {copied === 'email' ? <Check size={13} /> : <ArrowRight size={13} />}
-            </button>
+            <div className="resume-anchor" ref={resumeMenuRef}>
+              <button
+                type="button"
+                onClick={() => setResumeOpen((v) => !v)}
+                aria-expanded={resumeOpen}
+                aria-haspopup="menu"
+              >
+                <span>Résumé</span>
+                <ArrowRight size={13} />
+              </button>
+
+              {resumeOpen && (
+                <div className="resume-popover" role="menu" aria-label="Select Resume Track">
+                  {RESUMES.map((item) => (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="resume-item"
+                      role="menuitem"
+                      onClick={() => setResumeOpen(false)}
+                    >
+                      <FileText size={13} />
+                      <span>{item.label}</span>
+                      <ArrowUpRight size={12} />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
-              onClick={() => void copyValue(PROFILE.phone, 'phone')}
-              title={`Copy ${PROFILE.phone}`}
+              onClick={() => void copyEmail()}
+              title={`Copy ${PROFILE.email}`}
             >
-              <span>{copied === 'phone' ? 'Phone Copied' : 'Phone'}</span>
-              {copied === 'phone' ? <Check size={13} /> : <ArrowUpRight size={13} />}
+              <span>{copied === 'email' ? 'Copied' : 'Email'}</span>
+              {copied === 'email' ? <Check size={13} /> : <ArrowUpRight size={13} />}
             </button>
 
             <a
@@ -86,8 +152,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
       </div>
 
       {/* Right Column: 3D Perspective Project Showcase Carousel */}
-      <div className="hero-carousel-wrap interactive-surface" aria-label="Featured Systems Showcase">
-        <div className="carousel-stage">
+      <div
+        className="hero-carousel-wrap interactive-surface"
+        aria-label="Featured Systems Showcase"
+        onKeyDown={onCarouselKeyDown}
+      >
+        <div
+          className="carousel-stage"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const dx = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+            if (dx > 40) setSlideIdx(prevIdx);
+            else if (dx < -40) setSlideIdx(nextIdx);
+            touchStartX.current = null;
+          }}
+        >
           {/* Left Flank Card */}
           <button
             type="button"
@@ -101,13 +183,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           {/* Active Center Card */}
           <div
             className="carousel-card is-center"
-            onClick={() => onNavigate(activeSlide.targetSection, activeSlide.experienceTrack)}
+            onClick={openActiveSlide}
             role="button"
             tabIndex={0}
+            aria-label={`Open ${activeSlide.title}`}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                onNavigate(activeSlide.targetSection, activeSlide.experienceTrack);
+                openActiveSlide();
               }
             }}
           >
@@ -142,7 +225,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           <button
             type="button"
             className="carousel-caption-btn"
-            onClick={() => onNavigate(activeSlide.targetSection, activeSlide.experienceTrack)}
+            onClick={openActiveSlide}
           >
             <span className="carousel-count">
               {activeSlide.index} / 0{total}

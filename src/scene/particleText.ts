@@ -27,7 +27,7 @@ export function detectParticleTier(): ParticleTier {
   return { count: 120000, label: '120,000 GRAINS' };
 }
 
-export interface ParticleTitleBuffers {
+export interface LakeGrainBuffers {
   positions: Float32Array;
   scatterTargets: Float32Array;
   seeds: Float32Array;
@@ -36,63 +36,14 @@ export interface ParticleTitleBuffers {
 }
 
 /**
- * Rasterizes "Tushar Suryawanshi" left-aligned in large Cormorant Garamond
- * and samples `count` crisp 3D grain positions with minimal GC overhead.
+ * Generates `count` (up to 120,000) volumetric champagne-gold grains of light
+ * suspended in flowing twilight ribbons above the mountain lake.
  */
-export function buildParticleTitleBuffers(count: number): ParticleTitleBuffers {
-  const cw = 2400;
-  const ch = 680;
-  const canvas = document.createElement('canvas');
-  canvas.width = cw;
-  canvas.height = ch;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
+export function buildAmbientLakeGrains(count: number): LakeGrainBuffers {
   const positions = new Float32Array(count * 3);
   const scatterTargets = new Float32Array(count * 3);
   const seeds = new Float32Array(count * 3);
   const shades = new Float32Array(count);
-
-  let packedCoords = new Int32Array(0);
-  let sampleLen = 0;
-
-  if (ctx) {
-    ctx.clearRect(0, 0, cw, ch);
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-
-    const leftPad = 110;
-    ctx.font = '600 264px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Tushar', leftPad, ch * 0.30);
-
-    ctx.font = '500 238px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Suryawanshi', leftPad, ch * 0.70);
-
-    const img = ctx.getImageData(0, 0, cw, ch).data;
-    let hits = 0;
-    for (let y = 0; y < ch; y += 2) {
-      const rowOffset = y * cw;
-      for (let x = 0; x < cw; x += 2) {
-        if (img[(rowOffset + x) * 4 + 3] > 64) hits++;
-      }
-    }
-
-    packedCoords = new Int32Array(hits);
-    let idx = 0;
-    for (let y = 0; y < ch; y += 2) {
-      const rowOffset = y * cw;
-      for (let x = 0; x < cw; x += 2) {
-        if (img[(rowOffset + x) * 4 + 3] > 64) {
-          packedCoords[idx++] = x | (y << 12);
-        }
-      }
-    }
-    sampleLen = hits;
-  }
-
-  // Larger dramatic editorial scale
-  const worldWidth = 10.6;
-  const worldHeight = (ch / cw) * worldWidth;
 
   let seed = 0x517cc1b7;
   const rand = () => {
@@ -102,45 +53,30 @@ export function buildParticleTitleBuffers(count: number): ParticleTitleBuffers {
     return ((seed >>> 0) & 0x7fffffff) / 0x80000000;
   };
 
-  // 98.5% crisp typography grains; 1.5% subtle floating embers
-  const textGrainCount = Math.floor(count * 0.985);
-
   for (let i = 0; i < count; i++) {
     const i3 = i * 3;
-    const isAmbient = i >= textGrainCount || sampleLen === 0;
+    // Flow grains along sweeping twilight currents above the lake and around the right showcase
+    const u = rand() * 2 - 1;
+    const band = Math.sin(u * 2.4) * 1.15 + Math.cos(u * 1.1) * 0.65;
+    const spreadY = (rand() - 0.5) * 4.4 * (0.45 + rand() * 0.65);
 
-    let tx = 0;
-    let ty = 0;
-    let tz = 0;
-
-    if (!isAmbient) {
-      const packed = packedCoords[(rand() * sampleLen) | 0];
-      const px = packed & 0xfff;
-      const py = packed >>> 12;
-      const jx = (rand() - 0.5) * 0.7;
-      const jy = (rand() - 0.5) * 0.7;
-      tx = ((px + jx) / cw - 0.5) * worldWidth;
-      ty = (0.5 - (py + jy) / ch) * worldHeight;
-      tz = (rand() - 0.5) * 0.09;
-    } else {
-      tx = (rand() - 0.5) * 14.0;
-      ty = (rand() - 0.5) * 3.6 - 0.6;
-      tz = (rand() - 0.5) * 5.0 - 1.0;
-    }
+    const tx = u * 11.5;
+    const ty = 1.85 + band * 0.55 + spreadY;
+    const tz = -1.5 - rand() * 14.5;
 
     positions[i3] = tx;
     positions[i3 + 1] = ty;
     positions[i3 + 2] = tz;
 
     const angle = rand() * Math.PI * 2;
-    const radius = 2.6 + rand() * 8.4;
+    const radius = 2.4 + rand() * 7.5;
     scatterTargets[i3] = tx + Math.cos(angle) * radius;
-    scatterTargets[i3 + 1] = ty + (rand() * 3.0 - 0.8);
-    scatterTargets[i3 + 2] = tz - 1.6 - rand() * 7.8;
+    scatterTargets[i3 + 1] = ty + (rand() * 2.8 - 0.8);
+    scatterTargets[i3 + 2] = tz - 2.0 - rand() * 6.0;
 
     seeds[i3] = rand() * Math.PI * 2;
-    seeds[i3 + 1] = 0.5 + rand() * 1.4;
-    seeds[i3 + 2] = isAmbient ? -1.0 - rand() : 0.5 + rand() * 0.85;
+    seeds[i3 + 1] = 0.4 + rand() * 1.3;
+    seeds[i3 + 2] = 0.35 + rand() * 0.95;
 
     shades[i] = rand();
   }

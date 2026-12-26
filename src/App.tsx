@@ -5,16 +5,14 @@ import { HeroSection } from './components/HeroSection';
 import { HudChrome } from './components/HudChrome';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
-import { BEACON_NODES, SectionId, VIEWPOINTS } from './data/portfolioData';
+import { SectionId, VIEWPOINTS } from './data/portfolioData';
 import { LakeCanvas } from './scene/LakeCanvas';
 
 export const App: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
-  const [beaconIndex, setBeaconIndex] = useState(0);
   const [experienceTrack, setExperienceTrack] = useState<'ai' | 'network'>('ai');
   const [grainLabel, setGrainLabel] = useState('120,000 GRAINS');
-  const [webglActive, setWebglActive] = useState(true);
 
   useEffect(() => {
     let rafQueued = false;
@@ -56,10 +54,6 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  const handleCycleBeacon = useCallback(() => {
-    setBeaconIndex((prev) => (prev + 1) % BEACON_NODES.length);
-  }, []);
-
   const handleTierDetected = useCallback((label: string) => {
     setGrainLabel(label);
   }, []);
@@ -68,10 +62,7 @@ export const App: React.FC = () => {
     <>
       <LakeCanvas
         activeSectionIndex={activeIndex}
-        beaconIndex={beaconIndex}
-        onBeaconClick={handleCycleBeacon}
         onTierDetected={handleTierDetected}
-        onWebglStatus={setWebglActive}
       />
 
       <div className="app-shell">
@@ -82,12 +73,7 @@ export const App: React.FC = () => {
         />
 
         <main>
-          <HeroSection
-            onNavigate={navigateToSection}
-            webglActive={webglActive}
-            beaconIndex={beaconIndex}
-            onCycleBeacon={handleCycleBeacon}
-          />
+          <HeroSection onNavigate={navigateToSection} />
           <ExperienceSection
             track={experienceTrack}
             onChangeTrack={setExperienceTrack}

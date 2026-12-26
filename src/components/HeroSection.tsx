@@ -1,22 +1,20 @@
 import React, { useState } from 'react';
-import { ArrowDown, ArrowUpRight, Check, RotateCw } from 'lucide-react';
-import { BEACON_NODES, BeaconNode, PROFILE, SectionId } from '../data/portfolioData';
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, Maximize2 } from 'lucide-react';
+import { BEACON_NODES, PROFILE, SectionId } from '../data/portfolioData';
+import { HeroCarouselArtwork } from './HeroCarouselArtwork';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId, track?: 'ai' | 'network') => void;
-  webglActive: boolean;
-  beaconIndex: number;
-  onCycleBeacon: () => void;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({
-  onNavigate,
-  webglActive,
-  beaconIndex,
-  onCycleBeacon,
-}) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
+  const [slideIdx, setSlideIdx] = useState(0);
   const [copied, setCopied] = useState<'email' | 'phone' | null>(null);
-  const activeNode: BeaconNode = BEACON_NODES[beaconIndex] ?? BEACON_NODES[0];
+
+  const total = BEACON_NODES.length;
+  const activeSlide = BEACON_NODES[slideIdx];
+  const prevIdx = (slideIdx - 1 + total) % total;
+  const nextIdx = (slideIdx + 1) % total;
 
   const copyValue = async (value: string, field: 'email' | 'phone') => {
     try {
@@ -24,84 +22,145 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       setCopied(field);
       setTimeout(() => setCopied(null), 1600);
     } catch {
-      // Fallback ignored
+      // Ignore clipboard failure
     }
   };
 
   return (
     <section id="home" className="hero-band" aria-label="Hero">
+      {/* Left Column: Bold Editorial Display */}
       <div className="hero-left interactive-surface">
-        <h1
-          className={`hero-accessible-title ${!webglActive ? 'fallback-visible' : ''}`}
-          aria-label={PROFILE.name}
-        >
-          {PROFILE.name}
+        <div className="hero-kicker">
+          <span className="hero-slashes" aria-hidden="true">///</span>
+          <span>AI, FULL-STACK &amp; NETWORK ENGINEER</span>
+        </div>
+
+        <h1 className="hero-display-name">
+          <span className="name-line-top">TUSHAR</span>
+          <span className="name-line-bottom">SURYAWANSHI</span>
         </h1>
 
         <p className="hero-subtitle">
-          B.E. IT undergraduate (Terna Engineering College · 8.8 CGPA) crafting on-premises LLM pipelines, FastAPI backends &amp; resilient networks.
+          Building on-premises LLM document pipelines, full-stack applications, and resilient campus networks.
         </p>
 
         <div className="hero-actions">
           <button
             type="button"
-            className="cta-primary"
+            className="hero-primary-btn"
             onClick={() => onNavigate('projects')}
           >
             <span>Explore Work</span>
-            <ArrowDown size={14} />
+            <ArrowDownRight size={15} />
           </button>
 
           <div className="hero-inline-links">
             <button
               type="button"
               onClick={() => void copyValue(PROFILE.email, 'email')}
-              title="Copy email"
+              title={`Copy ${PROFILE.email}`}
             >
-              {copied === 'email' ? <Check size={12} /> : null}
-              <span>{copied === 'email' ? 'Copied' : PROFILE.email}</span>
+              <span>{copied === 'email' ? 'Email Copied' : 'Email'}</span>
+              {copied === 'email' ? <Check size={13} /> : <ArrowRight size={13} />}
             </button>
-            <span className="hero-sep">·</span>
+
             <button
               type="button"
               onClick={() => void copyValue(PROFILE.phone, 'phone')}
-              title="Copy phone"
+              title={`Copy ${PROFILE.phone}`}
             >
-              {copied === 'phone' ? <Check size={12} /> : null}
-              <span>{copied === 'phone' ? 'Copied' : PROFILE.phone}</span>
+              <span>{copied === 'phone' ? 'Phone Copied' : 'Phone'}</span>
+              {copied === 'phone' ? <Check size={13} /> : <ArrowUpRight size={13} />}
             </button>
+
+            <a
+              href={PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight size={13} />
+            </a>
           </div>
         </div>
       </div>
 
-      {/* Minimal Interactive Caption Under the 3D Orbital Beacon */}
-      <aside className="beacon-readout interactive-surface" aria-label="Interactive 3D System Index">
-        <div className="beacon-top">
-          <span className="beacon-index">{activeNode.index} / 04 · ACTIVE NODE</span>
+      {/* Right Column: 3D Perspective Project Showcase Carousel */}
+      <div className="hero-carousel-wrap interactive-surface" aria-label="Featured Systems Showcase">
+        <div className="carousel-stage">
+          {/* Left Flank Card */}
           <button
             type="button"
-            className="beacon-cycle-btn"
-            onClick={onCycleBeacon}
-            title="Cycle featured system (or click 3D beacon)"
-            aria-label="Cycle featured system"
+            className="carousel-card is-left"
+            onClick={() => setSlideIdx(prevIdx)}
+            aria-label={`Previous: ${BEACON_NODES[prevIdx].title}`}
           >
-            <RotateCw size={12} />
-            <span>Cycle</span>
+            <HeroCarouselArtwork nodeId={BEACON_NODES[prevIdx].id} />
+          </button>
+
+          {/* Active Center Card */}
+          <div
+            className="carousel-card is-center"
+            onClick={() => onNavigate(activeSlide.targetSection, activeSlide.experienceTrack)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onNavigate(activeSlide.targetSection, activeSlide.experienceTrack);
+              }
+            }}
+          >
+            <HeroCarouselArtwork nodeId={activeSlide.id} />
+            <span className="carousel-expand-badge" aria-hidden="true">
+              <Maximize2 size={13} />
+            </span>
+          </div>
+
+          {/* Right Flank Card */}
+          <button
+            type="button"
+            className="carousel-card is-right"
+            onClick={() => setSlideIdx(nextIdx)}
+            aria-label={`Next: ${BEACON_NODES[nextIdx].title}`}
+          >
+            <HeroCarouselArtwork nodeId={BEACON_NODES[nextIdx].id} />
           </button>
         </div>
 
-        <button
-          type="button"
-          className="beacon-jump-btn"
-          onClick={() => onNavigate(activeNode.targetSection, activeNode.experienceTrack)}
-        >
-          <div>
-            <div className="beacon-title">{activeNode.title}</div>
-            <div className="beacon-meta">{activeNode.meta}</div>
-          </div>
-          <ArrowUpRight size={15} className="beacon-arrow" />
-        </button>
-      </aside>
+        {/* Carousel Controls Bar */}
+        <div className="carousel-controls">
+          <button
+            type="button"
+            className="carousel-arrow-btn"
+            onClick={() => setSlideIdx(prevIdx)}
+            aria-label="Previous featured project"
+          >
+            <ArrowLeft size={16} />
+          </button>
+
+          <button
+            type="button"
+            className="carousel-caption-btn"
+            onClick={() => onNavigate(activeSlide.targetSection, activeSlide.experienceTrack)}
+          >
+            <span className="carousel-count">
+              {activeSlide.index} / 0{total}
+            </span>
+            <span className="carousel-title">{activeSlide.title}</span>
+            <ArrowDownRight size={14} />
+          </button>
+
+          <button
+            type="button"
+            className="carousel-arrow-btn"
+            onClick={() => setSlideIdx(nextIdx)}
+            aria-label="Next featured project"
+          >
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
     </section>
   );
 };

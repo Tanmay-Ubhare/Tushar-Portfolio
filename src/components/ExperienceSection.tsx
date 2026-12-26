@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Cpu, Network, Terminal } from 'lucide-react';
 import { CAMPUS_VLAN_PLAN, EXPERIENCES } from '../data/portfolioData';
 
 export const ExperienceSection: React.FC = () => {
@@ -10,8 +9,8 @@ export const ExperienceSection: React.FC = () => {
     <section id="experience" className="section-band" aria-label="Experience">
       <div className="section-header interactive-surface">
         <div>
-          <div className="section-kicker">03 · EXPERIENCE</div>
-          <h2 className="section-title">Dual-Track Field Experience</h2>
+          <div className="section-kicker">03 · Experience</div>
+          <h2 className="section-title">Field Logs</h2>
         </div>
 
         <div className="glass-pill track-switcher" role="tablist" aria-label="Experience tracks">
@@ -22,8 +21,7 @@ export const ExperienceSection: React.FC = () => {
             className={`track-btn ${track === 'ai' ? 'active' : ''}`}
             onClick={() => setTrack('ai')}
           >
-            <Cpu size={15} />
-            <span>AI &amp; Full-Stack</span>
+            AI &amp; Full-Stack
           </button>
           <button
             type="button"
@@ -32,8 +30,7 @@ export const ExperienceSection: React.FC = () => {
             className={`track-btn ${track === 'network' ? 'active' : ''}`}
             onClick={() => setTrack('network')}
           >
-            <Network size={15} />
-            <span>Networking &amp; Infra</span>
+            Networking &amp; Infra
           </button>
         </div>
       </div>
@@ -42,19 +39,16 @@ export const ExperienceSection: React.FC = () => {
         <article className="glass-card exp-card">
           <div className="exp-header">
             <div>
-              <div className="section-kicker" style={{ marginBottom: 4 }}>
-                {activeExp.badge}
-              </div>
               <h3 className="exp-role">{activeExp.role}</h3>
               <div className="exp-org">
                 {activeExp.organization} · {activeExp.location}
               </div>
             </div>
             <div className="exp-meta">
-              <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+              <div style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
                 {activeExp.period}
               </div>
-              <div style={{ marginTop: 4 }}>{activeExp.telemetryCode}</div>
+              <div style={{ marginTop: 3 }}>{activeExp.telemetryCode}</div>
             </div>
           </div>
 
@@ -73,78 +67,46 @@ export const ExperienceSection: React.FC = () => {
           </div>
         </article>
 
-        {/* Contextual Side Panel */}
         <aside className="glass-card vlan-panel">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.72rem',
-              color: 'var(--gold)',
-              letterSpacing: '0.08em',
-              marginBottom: 8,
-            }}
-          >
-            <Terminal size={14} />
-            <span>
-              {track === 'ai'
-                ? 'VISUAL STAGING PIPELINE'
-                : '3-TIER CAMPUS VLAN MATRIX'}
-            </span>
+          <div className="section-kicker" style={{ marginBottom: 10 }}>
+            {track === 'ai' ? 'Visual Staging Pipeline' : 'Proposed 3-Tier VLAN Matrix'}
           </div>
 
           {track === 'ai' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <p
-                style={{
-                  fontSize: '0.84rem',
-                  lineHeight: 1.55,
-                  color: 'var(--text-secondary)',
-                  margin: 0,
-                }}
-              >
-                Perspective-accurate room staging pipeline built at RLFB Pvt. Ltd.
-                combining classical geometry with generative vision:
+            <div>
+              <p className="panel-intro">
+                Perspective-accurate room staging pipeline built at RLFB Pvt. Ltd.:
               </p>
-              <div className="arch-node">
-                <div className="metric-label">STAGE 01 · GEOMETRY</div>
-                <div className="metric-value">Vanishing-Point &amp; Homography Matrix</div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+              <div className="hairline-row">
+                <div className="metric-label">01 · Geometry</div>
+                <div className="metric-value">Vanishing-Point &amp; Homography</div>
+                <div className="hairline-sub">
                   Computes floor-plane perspective transforms via OpenCV for true-to-scale asset placement.
                 </div>
               </div>
-              <div className="arch-node">
-                <div className="metric-label">STAGE 02 · OCCLUSION</div>
-                <div className="metric-value">Foreground Masking &amp; Inpainting</div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Preserves existing furniture silhouettes, ambient lighting, and floor contact shadows.
+              <div className="hairline-row">
+                <div className="metric-label">02 · Occlusion</div>
+                <div className="metric-value">Masking &amp; Inpainting</div>
+                <div className="hairline-sub">
+                  Preserves foreground furniture geometry, ambient lighting, and floor contact shadows.
                 </div>
               </div>
-              <div className="cli-box">
-                {`cv2.findHomography(src_pts, dst_pts, cv2.RANSAC)\n-> gemini_vision.harmonize_lighting(scene, mask)\n-> photorealistic composite exported`}
-              </div>
+              <pre className="cli-box" style={{ marginTop: 14, marginBottom: 0 }}>
+                {`cv2.findHomography(src_pts, dst_pts, cv2.RANSAC)\n-> gemini_vision.harmonize_lighting(scene, mask)`}
+              </pre>
             </div>
           ) : (
             <div>
-              <p
-                style={{
-                  fontSize: '0.83rem',
-                  lineHeight: 1.52,
-                  color: 'var(--text-secondary)',
-                  margin: '0 0 10px',
-                }}
-              >
-                Proposed Core / Distribution / Access segmentation plan validated in Cisco Packet Tracer:
+              <p className="panel-intro">
+                Core / Distribution / Access segmentation validated in Cisco Packet Tracer:
               </p>
               <table className="vlan-table">
                 <thead>
                   <tr>
                     <th>VLAN</th>
                     <th>Segment</th>
-                    <th>IPv4 Subnet</th>
-                    <th>ACL / Scope</th>
+                    <th>Subnet</th>
+                    <th>Policy</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -41,7 +41,6 @@ export const HudChrome: React.FC<HudChromeProps> = ({
   return (
     <>
       <header className="hud-top" aria-label="Primary HUD Navigation">
-        {/* Left Monogram + Name */}
         <a
           href="#home"
           className="glass-pill brand-pill"
@@ -56,7 +55,6 @@ export const HudChrome: React.FC<HudChromeProps> = ({
           <span>{PROFILE.shortName}</span>
         </a>
 
-        {/* Center Nav Pills */}
         <nav className="glass-pill nav-pills" aria-label="Portfolio sections">
           {VIEWPOINTS.map((vp, idx) => (
             <button
@@ -71,7 +69,6 @@ export const HudChrome: React.FC<HudChromeProps> = ({
           ))}
         </nav>
 
-        {/* Right Utility Capsule */}
         <div className="glass-pill utility-capsule" role="toolbar" aria-label="Scene utilities">
           <button
             type="button"
@@ -80,24 +77,24 @@ export const HudChrome: React.FC<HudChromeProps> = ({
             title={audioOn ? 'Mute ambient lake audio' : 'Play ambient lake audio'}
             aria-label={audioOn ? 'Mute ambient lake audio' : 'Play ambient lake audio'}
           >
-            {audioOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            {audioOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
           </button>
 
           <button
             type="button"
             className="util-btn"
             onClick={onToggleTheme}
-            title={isLightTheme ? 'Switch to Twilight Dark' : 'Switch to Misty Dawn'}
+            title={isLightTheme ? 'Twilight Dark' : 'Misty Dawn'}
             aria-label={isLightTheme ? 'Switch to Twilight Dark' : 'Switch to Misty Dawn'}
           >
-            {isLightTheme ? <Moon size={14} /> : <Sun size={14} />}
+            {isLightTheme ? <Moon size={13} /> : <Sun size={13} />}
           </button>
 
           <button
             type="button"
             className={`util-btn ${lang === 'hi' ? 'is-on' : ''}`}
             onClick={onToggleLang}
-            title="Toggle English / Hindi labels"
+            title="Toggle English / Hindi"
             aria-label="Toggle language"
           >
             {lang === 'en' ? 'EN' : 'HI'}
@@ -110,34 +107,33 @@ export const HudChrome: React.FC<HudChromeProps> = ({
             className="util-btn"
             onClick={() => onStep(-1)}
             disabled={activeIndex === 0}
-            style={{ opacity: activeIndex === 0 ? 0.38 : 1 }}
+            style={{ opacity: activeIndex === 0 ? 0.32 : 1 }}
             title="Previous viewpoint"
             aria-label="Previous viewpoint"
           >
-            <ChevronLeft size={15} />
+            <ChevronLeft size={14} />
           </button>
           <button
             type="button"
             className="util-btn"
             onClick={() => onStep(1)}
             disabled={activeIndex === VIEWPOINTS.length - 1}
-            style={{ opacity: activeIndex === VIEWPOINTS.length - 1 ? 0.38 : 1 }}
+            style={{ opacity: activeIndex === VIEWPOINTS.length - 1 ? 0.32 : 1 }}
             title="Next viewpoint"
             aria-label="Next viewpoint"
           >
-            <ChevronRight size={15} />
+            <ChevronRight size={14} />
           </button>
         </div>
       </header>
 
       <footer className="hud-bottom">
         <div className="glass-pill telemetry-pill" aria-live="polite">
-          <span className="telemetry-dot" aria-hidden="true" />
           <span className="slide-counter">
             {currentView.indexLabel} / {totalLabel}
           </span>
           <span className="telemetry-detail">
-            {currentView.coords} · {currentView.telemetry} · {grainLabel}
+            {currentView.coords} · {grainLabel.toLowerCase()}
           </span>
         </div>
 
@@ -147,7 +143,7 @@ export const HudChrome: React.FC<HudChromeProps> = ({
           rel="noopener noreferrer"
           className="glass-pill linkedin-pill"
         >
-          <Linkedin size={14} />
+          <Linkedin size={13} />
           <span>{PROFILE.linkedinLabel}</span>
         </a>
       </footer>

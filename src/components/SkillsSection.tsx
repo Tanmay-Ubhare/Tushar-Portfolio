@@ -23,7 +23,7 @@ export const SkillsSection: React.FC = () => {
     <section id="skills" className="section-band" aria-label="Skills and Certifications">
       <div className="section-header interactive-surface">
         <div>
-          <div className="section-kicker">05 · SKILLS &amp; CERTIFICATIONS</div>
+          <div className="section-kicker">05 · Skills &amp; Certifications</div>
           <h2 className="section-title">Technical Matrix</h2>
         </div>
         <p className="section-lead">

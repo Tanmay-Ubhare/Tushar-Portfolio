@@ -273,9 +273,8 @@ const PARTICLE_FRAG = /* glsl */ `
     vec2 uv = gl_PointCoord - 0.5;
     float d2 = dot(uv, uv);
     if (d2 > 0.25) discard;
-    // Crisp luminous pinpoint core with tight halo
-    float core = exp(-d2 * 22.0);
-    gl_FragColor = vec4(vColor, core * vAlpha);
+    float core = exp(-d2 * 19.0);
+    gl_FragColor = vec4(vColor, core * vAlpha * 0.92);
   }
 `;
 
@@ -413,9 +412,8 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
     });
 
     // 3) Reflective Lake Shader Plane
-    const lanternWorldPos = new THREE.Vector3(2.45, 0.72, 2.35);
-    const titleBaseX = window.innerWidth >= 1040 ? -1.45 : 0;
-    const titleWorldPos = new THREE.Vector3(titleBaseX, 2.68, 0.25);
+    const lanternWorldPos = new THREE.Vector3(2.8, 0.72, 2.65);
+    const titleWorldPos = new THREE.Vector3(0, 2.86, 0.2);
 
     const waterUniforms = {
       uTime: { value: 0 },
@@ -437,8 +435,8 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
 
     // 4) Weathered Wooden Dock + Sculpted Lantern (Lower-Right)
     const dockGroup = new THREE.Group();
-    dockGroup.position.set(2.95, 0, 3.6);
-    dockGroup.rotation.y = -0.32;
+    dockGroup.position.set(3.35, 0, 3.9);
+    dockGroup.rotation.y = -0.34;
     scene.add(dockGroup);
 
     const woodMat = new THREE.MeshStandardMaterial({
@@ -618,9 +616,6 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      const nextX = w >= 1040 ? -1.45 : 0;
-      particlePoints.position.x = nextX;
-      waterUniforms.uTitlePos.value.x = nextX;
     };
     window.addEventListener('resize', onResize);
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Layers, Shield, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { PROJECTS, ProjectItem } from '../data/portfolioData';
 
 export const ProjectsSection: React.FC = () => {
@@ -9,11 +9,11 @@ export const ProjectsSection: React.FC = () => {
     <section id="projects" className="section-band" aria-label="Projects">
       <div className="section-header interactive-surface">
         <div>
-          <div className="section-kicker">04 · PROJECTS</div>
-          <h2 className="section-title">Selected Builds</h2>
+          <div className="section-kicker">04 · Projects</div>
+          <h2 className="section-title">Selected Work</h2>
         </div>
         <p className="section-lead">
-          On-premises financial automation and legal practice platforms engineered for deterministic validation and real-time sync.
+          On-premises financial automation and legal workflow systems engineered for strict validation and real-time sync.
         </p>
       </div>
 
@@ -21,33 +21,14 @@ export const ProjectsSection: React.FC = () => {
         {PROJECTS.map((project, idx) => (
           <article key={project.id} className="glass-card project-card">
             <div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.72rem',
-                  color: 'var(--gold)',
-                }}
-              >
-                <span>0{idx + 1} · {project.period}</span>
+              <div className="project-period">
+                0{idx + 1} · {project.period}
               </div>
-
               <h3 className="project-title">{project.title}</h3>
               <div className="project-sponsor">{project.sponsor}</div>
-              <p
-                style={{
-                  fontSize: '0.88rem',
-                  lineHeight: 1.58,
-                  color: 'var(--text-secondary)',
-                  margin: '12px 0 16px',
-                }}
-              >
-                {project.summary}
-              </p>
+              <p className="project-summary">{project.summary}</p>
 
-              <div className="metrics-row">
+              <div className="metrics-strip">
                 {project.metrics.map((m) => (
                   <div key={m.label}>
                     <div className="metric-label">{m.label}</div>
@@ -58,8 +39,8 @@ export const ProjectsSection: React.FC = () => {
             </div>
 
             <div>
-              <div className="chip-row" style={{ marginBottom: 16 }}>
-                {project.stack.map((tech) => (
+              <div className="chip-row" style={{ marginBottom: 18 }}>
+                {project.stack.slice(0, 6).map((tech) => (
                   <span key={tech} className="chip">
                     {tech}
                   </span>
@@ -68,11 +49,9 @@ export const ProjectsSection: React.FC = () => {
 
               <button
                 type="button"
-                className="cta-primary"
+                className="ghost-action-btn"
                 onClick={() => setSelectedProject(project)}
-                style={{ width: '100%', justifyContent: 'center' }}
               >
-                <Layers size={15} />
                 <span>Architecture &amp; Details</span>
                 <ArrowUpRight size={15} />
               </button>
@@ -93,65 +72,30 @@ export const ProjectsSection: React.FC = () => {
             className="glass-card-strong drawer-panel"
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                gap: 12,
-                paddingBottom: 16,
-                borderBottom: '1px solid var(--divider)',
-                marginBottom: 18,
-              }}
-            >
+            <div className="drawer-header">
               <div>
                 <div className="section-kicker" style={{ marginBottom: 4 }}>
                   {selectedProject.period}
                 </div>
-                <h3
-                  style={{
-                    fontFamily: 'var(--font-serif)',
-                    fontSize: '2rem',
-                    fontWeight: 600,
-                    margin: 0,
-                  }}
-                >
-                  {selectedProject.title}
-                </h3>
-                <div style={{ fontSize: '0.84rem', color: 'var(--gold)', marginTop: 4 }}>
-                  {selectedProject.sponsor}
-                </div>
+                <h3 className="drawer-title">{selectedProject.title}</h3>
+                <div className="project-sponsor">{selectedProject.sponsor}</div>
               </div>
               <button
                 type="button"
-                className="util-btn"
+                className="util-btn drawer-close"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close architecture drawer"
-                style={{
-                  border: '1px solid var(--glass-border)',
-                  width: 36,
-                  height: 36,
-                }}
               >
                 <X size={16} />
               </button>
             </div>
 
-            <p
-              style={{
-                fontSize: '0.88rem',
-                lineHeight: 1.6,
-                color: 'var(--text-secondary)',
-                margin: '0 0 18px',
-              }}
-            >
-              {selectedProject.architecture.overview}
-            </p>
+            <p className="drawer-overview">{selectedProject.architecture.overview}</p>
 
             <div className="section-kicker" style={{ marginBottom: 10 }}>
-              KEY DELIVERABLES
+              Deliverables
             </div>
-            <ul className="exp-list" style={{ marginBottom: 18 }}>
+            <ul className="exp-list" style={{ marginBottom: 20 }}>
               {selectedProject.highlights.map((h) => (
                 <li key={h} style={{ fontSize: '0.84rem' }}>
                   {h}
@@ -159,44 +103,32 @@ export const ProjectsSection: React.FC = () => {
               ))}
             </ul>
 
-            <div className="section-kicker" style={{ marginBottom: 10 }}>
-              DATA-FLOW PIPELINE
+            <div className="section-kicker" style={{ marginBottom: 6 }}>
+              Pipeline
             </div>
             {selectedProject.architecture.nodes.map((node) => (
-              <div key={node.stage} className="arch-node">
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.7rem',
-                    color: 'var(--gold)',
-                    marginBottom: 4,
-                  }}
-                >
+              <div key={node.stage} className="hairline-row">
+                <div className="node-head">
                   <span>{node.stage}</span>
                   <span>{node.component}</span>
                 </div>
-                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  {node.detail}
-                </div>
+                <div className="hairline-sub">{node.detail}</div>
               </div>
             ))}
 
-            <div className="section-kicker" style={{ marginTop: 18, marginBottom: 10 }}>
-              <Shield size={13} />
-              <span>RELIABILITY GUARANTEES</span>
+            <div className="section-kicker" style={{ marginTop: 20, marginBottom: 8 }}>
+              Stack
             </div>
-            <ul className="exp-list" style={{ marginBottom: 18 }}>
-              {selectedProject.architecture.guarantees.map((g) => (
-                <li key={g} style={{ fontSize: '0.84rem' }}>
-                  {g}
-                </li>
+            <div className="chip-row" style={{ marginBottom: 20 }}>
+              {selectedProject.stack.map((tech) => (
+                <span key={tech} className="chip">
+                  {tech}
+                </span>
               ))}
-            </ul>
+            </div>
 
             <div className="section-kicker" style={{ marginBottom: 8 }}>
-              RUNTIME SPEC
+              Runtime Spec
             </div>
             <pre className="cli-box">{selectedProject.architecture.cliSnippet}</pre>
           </div>

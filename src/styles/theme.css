@@ -189,20 +189,23 @@ body {
   color: var(--gold);
 }
 
-/* Hero Split Layout (Matches Reference Format) */
+/* Hero Split Layout (Zero Overlap Between Left Display Name & Right 3D Carousel) */
 .hero-band {
   min-height: 100vh;
   padding: 96px 44px 72px;
   max-width: 1380px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
   align-items: center;
-  gap: 40px;
+  gap: clamp(36px, 4.5vw, 72px);
   position: relative;
 }
 
 .hero-left {
+  position: relative;
+  z-index: 4;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -229,12 +232,13 @@ body {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.85rem, 5.1vw, 4.9rem);
-  line-height: 0.94;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.15rem, 3.65vw, 3.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
   display: flex;
   flex-direction: column;
+  max-width: 100%;
 }
 
 .name-line-top {
@@ -322,6 +326,7 @@ body {
 
 /* Right Column: 3D Perspective Project Showcase Carousel */
 .hero-carousel-wrap {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -332,16 +337,17 @@ body {
 .carousel-stage {
   position: relative;
   width: 100%;
-  height: clamp(240px, 31vw, 330px);
+  height: clamp(220px, 26vw, 295px);
   display: flex;
   align-items: center;
   justify-content: center;
   perspective: 1250px;
+  overflow: visible;
 }
 
 .carousel-card {
   position: absolute;
-  width: clamp(270px, 34vw, 440px);
+  width: clamp(235px, 25vw, 370px);
   aspect-ratio: 16 / 10;
   padding: 0;
   border: 1px solid rgba(235, 208, 148, 0.26);
@@ -372,14 +378,14 @@ body {
 
 .carousel-card.is-left {
   z-index: 1;
-  opacity: 0.46;
-  transform: translate3d(-44%, 0, -90px) rotateY(22deg) scale(0.84);
+  opacity: 0.42;
+  transform: translate3d(-34%, 0, -95px) rotateY(20deg) scale(0.82);
 }
 
 .carousel-card.is-right {
   z-index: 1;
-  opacity: 0.46;
-  transform: translate3d(44%, 0, -90px) rotateY(-22deg) scale(0.84);
+  opacity: 0.42;
+  transform: translate3d(34%, 0, -95px) rotateY(-20deg) scale(0.82);
 }
 
 .carousel-card.is-left:hover,

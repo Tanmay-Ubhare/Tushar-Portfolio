@@ -52,6 +52,48 @@ export const VIEWPOINTS: ViewpointMeta[] = [
   },
 ];
 
+export interface BeaconNode {
+  id: string;
+  index: string;
+  title: string;
+  meta: string;
+  targetSection: SectionId;
+  experienceTrack?: 'ai' | 'network';
+}
+
+export const BEACON_NODES: BeaconNode[] = [
+  {
+    id: 'ar-eliza',
+    index: '01',
+    title: 'AR Eliza · On-Prem LLM',
+    meta: 'Llama 3 · LayoutLMv3 · SAP ERP Sync',
+    targetSection: 'projects',
+  },
+  {
+    id: 'rlfb-ai',
+    index: '02',
+    title: 'RLFB · Visual Staging AI',
+    meta: 'OpenCV · Gemini API · Homography',
+    targetSection: 'experience',
+    experienceTrack: 'ai',
+  },
+  {
+    id: 'terna-net',
+    index: '03',
+    title: 'Campus 3-Tier VLANs',
+    meta: 'Cisco PT · VLAN 10–50 · NAT & ACLs',
+    targetSection: 'experience',
+    experienceTrack: 'network',
+  },
+  {
+    id: 'advocate-tool',
+    index: '04',
+    title: 'Advocate Assistant',
+    meta: 'Legal Research · Case Vault · Diary',
+    targetSection: 'projects',
+  },
+];
+
 export const PROFILE = {
   name: 'Tushar Suryawanshi',
   monogram: 'TS',

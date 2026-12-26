@@ -191,23 +191,24 @@ body {
   position: relative;
 }
 
-/* Hero Section: Open Twilight Sky & Unobstructed Dock/Lantern */
+/* Hero Section: Open Twilight Sky, Left-Aligned Large Title, Low Left Bio & Right Beacon Readout */
 .hero-band {
   min-height: 100vh;
-  padding: 100px 36px 74px;
-  max-width: 1220px;
+  padding: 96px 36px 54px;
+  max-width: 1260px;
   margin: 0 auto;
   display: flex;
   align-items: flex-end;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 32px;
   position: relative;
 }
 
 .hero-left {
-  max-width: 560px;
+  max-width: 470px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .hero-accessible-title {
@@ -238,40 +239,102 @@ body {
 }
 
 .hero-subtitle {
-  font-size: 0.96rem;
-  line-height: 1.65;
+  font-size: 0.92rem;
+  line-height: 1.6;
   color: var(--text-secondary);
   margin: 0;
   text-shadow: 0 2px 22px rgba(6, 9, 14, 0.94);
-}
-
-.hero-spotlight-line {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  text-shadow: 0 2px 16px rgba(6, 9, 14, 0.92);
-}
-
-.hero-spotlight-label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--gold);
-  flex-shrink: 0;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
-  margin-top: 2px;
+  gap: 16px;
+}
+
+/* Interactive Beacon Readout (Lower-Right beneath the 3D Orbital Core) */
+.beacon-readout {
+  width: 270px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.beacon-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.beacon-cycle-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.beacon-cycle-btn:hover {
+  color: var(--text-primary);
+}
+
+.beacon-jump-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.beacon-title {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.12;
+  transition: color 0.2s ease;
+}
+
+.beacon-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.beacon-arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.beacon-jump-btn:hover .beacon-title,
+.beacon-jump-btn:hover .beacon-arrow {
+  color: var(--gold);
+}
+
+.beacon-jump-btn:hover .beacon-arrow {
+  transform: translate(2px, -2px);
 }
 
 .cta-primary {
@@ -868,6 +931,16 @@ body {
 
 /* Responsive */
 @media (max-width: 960px) {
+  .hero-band {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding-bottom: 68px;
+  }
+  .beacon-readout {
+    width: 100%;
+    max-width: 340px;
+  }
   .editorial-split,
   .project-row,
   .spec-table-row,

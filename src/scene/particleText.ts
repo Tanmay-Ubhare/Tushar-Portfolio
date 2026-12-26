@@ -36,12 +36,12 @@ export interface ParticleTitleBuffers {
 }
 
 /**
- * Rasterizes "Tushar Suryawanshi" onto a high-resolution offscreen canvas
+ * Rasterizes "Tushar Suryawanshi" left-aligned in large Cormorant Garamond
  * and samples `count` crisp 3D grain positions with minimal GC overhead.
  */
 export function buildParticleTitleBuffers(count: number): ParticleTitleBuffers {
-  const cw = 2200;
-  const ch = 640;
+  const cw = 2400;
+  const ch = 680;
   const canvas = document.createElement('canvas');
   canvas.width = cw;
   canvas.height = ch;
@@ -52,24 +52,23 @@ export function buildParticleTitleBuffers(count: number): ParticleTitleBuffers {
   const seeds = new Float32Array(count * 3);
   const shades = new Float32Array(count);
 
-  // Store packed (x | (y << 12)) coordinates in a flat Int32Array to avoid object allocation
   let packedCoords = new Int32Array(0);
   let sampleLen = 0;
 
   if (ctx) {
     ctx.clearRect(0, 0, cw, ch);
     ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
 
-    ctx.font = '600 224px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Tushar', cw / 2, ch * 0.32);
+    const leftPad = 110;
+    ctx.font = '600 264px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Tushar', leftPad, ch * 0.30);
 
-    ctx.font = '500 202px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Suryawanshi', cw / 2, ch * 0.69);
+    ctx.font = '500 238px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Suryawanshi', leftPad, ch * 0.70);
 
     const img = ctx.getImageData(0, 0, cw, ch).data;
-    // Two-pass count + fill avoids dynamic array resizing
     let hits = 0;
     for (let y = 0; y < ch; y += 2) {
       const rowOffset = y * cw;
@@ -91,10 +90,10 @@ export function buildParticleTitleBuffers(count: number): ParticleTitleBuffers {
     sampleLen = hits;
   }
 
-  const worldWidth = 8.9;
+  // Larger dramatic editorial scale
+  const worldWidth = 10.6;
   const worldHeight = (ch / cw) * worldWidth;
 
-  // Fast Xorshift32 PRNG
   let seed = 0x517cc1b7;
   const rand = () => {
     seed ^= seed << 13;
@@ -103,8 +102,8 @@ export function buildParticleTitleBuffers(count: number): ParticleTitleBuffers {
     return ((seed >>> 0) & 0x7fffffff) / 0x80000000;
   };
 
-  // 93% crisp letterform grains, 7% drifting lake fireflies
-  const textGrainCount = Math.floor(count * 0.93);
+  // 98.5% crisp typography grains; 1.5% subtle floating embers
+  const textGrainCount = Math.floor(count * 0.985);
 
   for (let i = 0; i < count; i++) {
     const i3 = i * 3;
@@ -118,16 +117,15 @@ export function buildParticleTitleBuffers(count: number): ParticleTitleBuffers {
       const packed = packedCoords[(rand() * sampleLen) | 0];
       const px = packed & 0xfff;
       const py = packed >>> 12;
-      // Tight sub-pixel jitter keeps serif edges razor sharp
-      const jx = (rand() - 0.5) * 0.75;
-      const jy = (rand() - 0.5) * 0.75;
+      const jx = (rand() - 0.5) * 0.7;
+      const jy = (rand() - 0.5) * 0.7;
       tx = ((px + jx) / cw - 0.5) * worldWidth;
       ty = (0.5 - (py + jy) / ch) * worldHeight;
-      tz = (rand() - 0.5) * 0.11;
+      tz = (rand() - 0.5) * 0.09;
     } else {
-      tx = (rand() - 0.5) * 17.5;
-      ty = (rand() - 0.35) * 6.2;
-      tz = (rand() - 0.5) * 7.5 - 1.4;
+      tx = (rand() - 0.5) * 14.0;
+      ty = (rand() - 0.5) * 3.6 - 0.6;
+      tz = (rand() - 0.5) * 5.0 - 1.0;
     }
 
     positions[i3] = tx;
@@ -135,16 +133,15 @@ export function buildParticleTitleBuffers(count: number): ParticleTitleBuffers {
     positions[i3 + 2] = tz;
 
     const angle = rand() * Math.PI * 2;
-    const radius = 2.8 + rand() * 8.8;
+    const radius = 2.6 + rand() * 8.4;
     scatterTargets[i3] = tx + Math.cos(angle) * radius;
-    scatterTargets[i3 + 1] = ty + (rand() * 3.4 - 0.9);
-    scatterTargets[i3 + 2] = tz - 1.8 - rand() * 8.2;
+    scatterTargets[i3 + 1] = ty + (rand() * 3.0 - 0.8);
+    scatterTargets[i3 + 2] = tz - 1.6 - rand() * 7.8;
 
     seeds[i3] = rand() * Math.PI * 2;
     seeds[i3 + 1] = 0.5 + rand() * 1.4;
-    seeds[i3 + 2] = isAmbient ? -1.0 - rand() : 0.45 + rand() * 0.85;
+    seeds[i3 + 2] = isAmbient ? -1.0 - rand() : 0.5 + rand() * 0.85;
 
-    // 0..1 shade weight for GPU gold gradient (#e5a95c -> #f6d38a -> #fff2cf)
     shades[i] = rand();
   }
 

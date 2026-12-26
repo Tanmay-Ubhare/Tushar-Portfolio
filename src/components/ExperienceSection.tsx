@@ -1,8 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { CAMPUS_VLAN_PLAN, EXPERIENCES } from '../data/portfolioData';
 
-export const ExperienceSection: React.FC = () => {
-  const [track, setTrack] = useState<'ai' | 'network'>('ai');
+interface ExperienceSectionProps {
+  track: 'ai' | 'network';
+  onChangeTrack: (track: 'ai' | 'network') => void;
+}
+
+export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
+  track,
+  onChangeTrack,
+}) => {
   const activeExp = EXPERIENCES.find((item) => item.track === track) ?? EXPERIENCES[0];
 
   return (
@@ -19,7 +26,7 @@ export const ExperienceSection: React.FC = () => {
             role="tab"
             aria-selected={track === 'ai'}
             className={`tab-link ${track === 'ai' ? 'active' : ''}`}
-            onClick={() => setTrack('ai')}
+            onClick={() => onChangeTrack('ai')}
           >
             AI &amp; Full-Stack
           </button>
@@ -28,7 +35,7 @@ export const ExperienceSection: React.FC = () => {
             role="tab"
             aria-selected={track === 'network'}
             className={`tab-link ${track === 'network' ? 'active' : ''}`}
-            onClick={() => setTrack('network')}
+            onClick={() => onChangeTrack('network')}
           >
             Networking &amp; Infra
           </button>

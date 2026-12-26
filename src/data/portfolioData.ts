@@ -1,12 +1,10 @@
-export type SectionId = 'home' | 'about' | 'experience' | 'projects' | 'skills' | 'contact';
+export type SectionId = 'home' | 'experience' | 'projects' | 'skills' | 'contact';
 
 export interface ViewpointMeta {
   id: SectionId;
   indexLabel: string;
   navLabel: string;
-  navLabelHi: string;
   coords: string;
-  telemetry: string;
   cameraPos: [number, number, number];
   cameraTarget: [number, number, number];
 }
@@ -16,61 +14,41 @@ export const VIEWPOINTS: ViewpointMeta[] = [
     id: 'home',
     indexLabel: '01',
     navLabel: 'Home',
-    navLabelHi: 'मुखपृष्ठ',
     coords: '19.033° N, 73.030° E',
-    telemetry: 'TWILIGHT SHORE',
-    cameraPos: [0, 2.35, 11.4],
-    cameraTarget: [0, 1.35, 0],
-  },
-  {
-    id: 'about',
-    indexLabel: '02',
-    navLabel: 'About',
-    navLabelHi: 'परिचय',
-    coords: '19.033° N, 73.030° E',
-    telemetry: 'MIST COVE',
-    cameraPos: [-3.4, 2.0, 9.2],
-    cameraTarget: [-0.8, 1.1, -1.5],
+    cameraPos: [0, 2.25, 11.6],
+    cameraTarget: [0, 1.38, 0],
   },
   {
     id: 'experience',
-    indexLabel: '03',
+    indexLabel: '02',
     navLabel: 'Experience',
-    navLabelHi: 'अनुभव',
     coords: '19.034° N, 73.031° E',
-    telemetry: 'PINE RIDGE',
-    cameraPos: [3.2, 2.25, 8.8],
-    cameraTarget: [0.5, 1.0, -2.5],
+    cameraPos: [2.8, 2.15, 9.2],
+    cameraTarget: [0.4, 1.05, -2.5],
   },
   {
     id: 'projects',
-    indexLabel: '04',
+    indexLabel: '03',
     navLabel: 'Projects',
-    navLabelHi: 'प्रोजेक्ट्स',
     coords: '19.035° N, 73.032° E',
-    telemetry: 'MIRROR BASIN',
-    cameraPos: [-1.8, 1.65, 7.6],
-    cameraTarget: [0.4, 0.75, -3.2],
+    cameraPos: [-1.9, 1.7, 7.8],
+    cameraTarget: [0.3, 0.8, -3.2],
   },
   {
     id: 'skills',
-    indexLabel: '05',
+    indexLabel: '04',
     navLabel: 'Skills',
-    navLabelHi: 'कौशल',
     coords: '19.035° N, 73.033° E',
-    telemetry: 'STARLIT WATER',
-    cameraPos: [1.6, 2.6, 9.8],
-    cameraTarget: [-0.3, 1.4, -4.0],
+    cameraPos: [1.4, 2.45, 9.8],
+    cameraTarget: [-0.2, 1.3, -4.0],
   },
   {
     id: 'contact',
-    indexLabel: '06',
+    indexLabel: '05',
     navLabel: 'Contact',
-    navLabelHi: 'संपर्क',
     coords: '19.033° N, 73.030° E',
-    telemetry: 'LANTERN DOCK',
-    cameraPos: [3.9, 1.45, 7.9],
-    cameraTarget: [2.6, 0.55, 2.2],
+    cameraPos: [3.2, 1.5, 8.2],
+    cameraTarget: [2.0, 0.65, 2.1],
   },
 ];
 

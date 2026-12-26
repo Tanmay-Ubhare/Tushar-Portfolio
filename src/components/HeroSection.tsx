@@ -4,13 +4,11 @@ import { PROFILE, SectionId } from '../data/portfolioData';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
-  lang: 'en' | 'hi';
   webglActive: boolean;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onNavigate,
-  lang,
   webglActive,
 }) => {
   const [copied, setCopied] = useState<'email' | 'phone' | null>(null);
@@ -36,10 +34,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </h1>
 
         <p className="hero-subtitle">
-          {lang === 'hi'
-            ? PROFILE.roleSubtitleHi
-            : 'Information Technology undergraduate at Terna Engineering College (CGPA 8.8) — building local LLM document pipelines, FastAPI backends, and resilient networks.'}
+          Information Technology undergraduate at Terna Engineering College (B.E. IT · 8.8 CGPA) building on-premises LLM pipelines, FastAPI backends, and resilient campus networks.
         </p>
+
+        <div className="hero-spotlight-line">
+          <span className="hero-spotlight-label">Recent</span>
+          <span>
+            AI Product Intern at RLFB Pvt. Ltd. (Jan–Feb 2026) — OpenCV, Gemini API &amp; homography staging
+          </span>
+        </div>
 
         <div className="hero-actions">
           <button
@@ -47,7 +50,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="cta-primary"
             onClick={() => onNavigate('projects')}
           >
-            <span>{lang === 'hi' ? 'प्रोजेक्ट्स देखें' : 'Explore Work'}</span>
+            <span>Explore Work</span>
             <ArrowDown size={14} />
           </button>
 
@@ -74,24 +77,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Compact Lower-Right Spotlight Card */}
-      <aside className="glass-card spotlight-card interactive-surface" aria-label="Recent Internship">
-        <div className="spotlight-meta">
-          <span>RLFB Pvt. Ltd.</span>
-          <span>Jan–Feb 2026</span>
-        </div>
-        <h2 className="spotlight-title">AI Product Intern</h2>
-        <p className="spotlight-copy">
-          Visual staging engine in Python, OpenCV &amp; Gemini API with homography alignment and occlusion-aware masking.
-        </p>
-        <div className="spotlight-tags">
-          <span>OpenCV</span>
-          <span>Gemini API</span>
-          <span>FastAPI</span>
-          <span>Ollama</span>
-        </div>
-      </aside>
     </section>
   );
 };

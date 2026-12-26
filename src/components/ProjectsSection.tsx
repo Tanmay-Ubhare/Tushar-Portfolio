@@ -9,51 +9,46 @@ export const ProjectsSection: React.FC = () => {
     <section id="projects" className="section-band" aria-label="Projects">
       <div className="section-header interactive-surface">
         <div>
-          <div className="section-kicker">04 · Projects</div>
+          <span className="index-label">03 / Projects</span>
           <h2 className="section-title">Selected Work</h2>
         </div>
         <p className="section-lead">
-          On-premises financial automation and legal workflow systems engineered for strict validation and real-time sync.
+          On-premises financial automation and legal workflow platforms built for strict validation and real-time sync.
         </p>
       </div>
 
-      <div className="projects-grid interactive-surface">
+      <div className="editorial-sheet interactive-surface">
         {PROJECTS.map((project, idx) => (
-          <article key={project.id} className="glass-card project-card">
-            <div>
-              <div className="project-period">
-                0{idx + 1} · {project.period}
+          <article key={project.id} className="project-row">
+            <div className="project-row-left">
+              <div className="exp-meta-top" style={{ marginBottom: 8 }}>
+                <span>0{idx + 1} · {project.sponsor}</span>
+                <span>{project.period}</span>
               </div>
               <h3 className="project-title">{project.title}</h3>
-              <div className="project-sponsor">{project.sponsor}</div>
               <p className="project-summary">{project.summary}</p>
-
-              <div className="metrics-strip">
-                {project.metrics.map((m) => (
-                  <div key={m.label}>
-                    <div className="metric-label">{m.label}</div>
-                    <div className="metric-value">{m.value}</div>
-                  </div>
-                ))}
+              <div className="mono-stack-line">
+                {project.stack.join('  ·  ')}
               </div>
             </div>
 
-            <div>
-              <div className="chip-row" style={{ marginBottom: 18 }}>
-                {project.stack.slice(0, 6).map((tech) => (
-                  <span key={tech} className="chip">
-                    {tech}
-                  </span>
+            <div className="project-row-right">
+              <div className="project-metrics-list">
+                {project.metrics.map((m) => (
+                  <div key={m.label} className="project-metric-pair">
+                    <span className="spec-label">{m.label}</span>
+                    <span className="spec-title">{m.value}</span>
+                  </div>
                 ))}
               </div>
 
               <button
                 type="button"
-                className="ghost-action-btn"
+                className="editorial-btn"
                 onClick={() => setSelectedProject(project)}
               >
-                <span>Architecture &amp; Details</span>
-                <ArrowUpRight size={15} />
+                <span>Inspect Architecture</span>
+                <ArrowUpRight size={14} />
               </button>
             </div>
           </article>
@@ -74,15 +69,13 @@ export const ProjectsSection: React.FC = () => {
           >
             <div className="drawer-header">
               <div>
-                <div className="section-kicker" style={{ marginBottom: 4 }}>
-                  {selectedProject.period}
-                </div>
+                <span className="index-label">{selectedProject.period}</span>
                 <h3 className="drawer-title">{selectedProject.title}</h3>
-                <div className="project-sponsor">{selectedProject.sponsor}</div>
+                <div className="drawer-sponsor">{selectedProject.sponsor}</div>
               </div>
               <button
                 type="button"
-                className="util-btn drawer-close"
+                className="drawer-close"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close architecture drawer"
               >
@@ -92,10 +85,8 @@ export const ProjectsSection: React.FC = () => {
 
             <p className="drawer-overview">{selectedProject.architecture.overview}</p>
 
-            <div className="section-kicker" style={{ marginBottom: 10 }}>
-              Deliverables
-            </div>
-            <ul className="exp-list" style={{ marginBottom: 20 }}>
+            <div className="side-heading">Deliverables</div>
+            <ul className="exp-list" style={{ marginBottom: 24 }}>
               {selectedProject.highlights.map((h) => (
                 <li key={h} style={{ fontSize: '0.84rem' }}>
                   {h}
@@ -103,33 +94,20 @@ export const ProjectsSection: React.FC = () => {
               ))}
             </ul>
 
-            <div className="section-kicker" style={{ marginBottom: 6 }}>
-              Pipeline
-            </div>
-            {selectedProject.architecture.nodes.map((node) => (
-              <div key={node.stage} className="hairline-row">
-                <div className="node-head">
-                  <span>{node.stage}</span>
-                  <span>{node.component}</span>
+            <div className="side-heading">Pipeline Stages</div>
+            <div style={{ marginBottom: 24 }}>
+              {selectedProject.architecture.nodes.map((node) => (
+                <div key={node.stage} className="hairline-row">
+                  <div className="node-head">
+                    <span>{node.stage}</span>
+                    <span>{node.component}</span>
+                  </div>
+                  <div className="hairline-sub">{node.detail}</div>
                 </div>
-                <div className="hairline-sub">{node.detail}</div>
-              </div>
-            ))}
-
-            <div className="section-kicker" style={{ marginTop: 20, marginBottom: 8 }}>
-              Stack
-            </div>
-            <div className="chip-row" style={{ marginBottom: 20 }}>
-              {selectedProject.stack.map((tech) => (
-                <span key={tech} className="chip">
-                  {tech}
-                </span>
               ))}
             </div>
 
-            <div className="section-kicker" style={{ marginBottom: 8 }}>
-              Runtime Spec
-            </div>
+            <div className="side-heading">Runtime Spec</div>
             <pre className="cli-box">{selectedProject.architecture.cliSnippet}</pre>
           </div>
         </div>

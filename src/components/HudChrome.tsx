@@ -1,38 +1,16 @@
 import React from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Linkedin,
-  Moon,
-  Sun,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { PROFILE, SectionId, VIEWPOINTS } from '../data/portfolioData';
 
 interface HudChromeProps {
   activeIndex: number;
   onNavigate: (id: SectionId) => void;
-  onStep: (delta: -1 | 1) => void;
-  audioOn: boolean;
-  onToggleAudio: () => void;
-  isLightTheme: boolean;
-  onToggleTheme: () => void;
-  lang: 'en' | 'hi';
-  onToggleLang: () => void;
   grainLabel: string;
 }
 
 export const HudChrome: React.FC<HudChromeProps> = ({
   activeIndex,
   onNavigate,
-  onStep,
-  audioOn,
-  onToggleAudio,
-  isLightTheme,
-  onToggleTheme,
-  lang,
-  onToggleLang,
   grainLabel,
 }) => {
   const currentView = VIEWPOINTS[activeIndex] ?? VIEWPOINTS[0];
@@ -40,21 +18,7 @@ export const HudChrome: React.FC<HudChromeProps> = ({
 
   return (
     <>
-      <header className="hud-top" aria-label="Primary HUD Navigation">
-        <a
-          href="#home"
-          className="glass-pill brand-pill"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate('home');
-          }}
-        >
-          <span className="brand-monogram" aria-hidden="true">
-            {PROFILE.monogram}
-          </span>
-          <span>{PROFILE.shortName}</span>
-        </a>
-
+      <header className="hud-top" aria-label="Primary Navigation">
         <nav className="glass-pill nav-pills" aria-label="Portfolio sections">
           {VIEWPOINTS.map((vp, idx) => (
             <button
@@ -64,74 +28,18 @@ export const HudChrome: React.FC<HudChromeProps> = ({
               onClick={() => onNavigate(vp.id)}
               aria-current={idx === activeIndex ? 'page' : undefined}
             >
-              {lang === 'hi' ? vp.navLabelHi : vp.navLabel}
+              {vp.navLabel}
             </button>
           ))}
         </nav>
-
-        <div className="glass-pill utility-capsule" role="toolbar" aria-label="Scene utilities">
-          <button
-            type="button"
-            className={`util-btn ${audioOn ? 'is-on' : ''}`}
-            onClick={onToggleAudio}
-            title={audioOn ? 'Mute ambient lake audio' : 'Play ambient lake audio'}
-            aria-label={audioOn ? 'Mute ambient lake audio' : 'Play ambient lake audio'}
-          >
-            {audioOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
-          </button>
-
-          <button
-            type="button"
-            className="util-btn"
-            onClick={onToggleTheme}
-            title={isLightTheme ? 'Twilight Dark' : 'Misty Dawn'}
-            aria-label={isLightTheme ? 'Switch to Twilight Dark' : 'Switch to Misty Dawn'}
-          >
-            {isLightTheme ? <Moon size={13} /> : <Sun size={13} />}
-          </button>
-
-          <button
-            type="button"
-            className={`util-btn ${lang === 'hi' ? 'is-on' : ''}`}
-            onClick={onToggleLang}
-            title="Toggle English / Hindi"
-            aria-label="Toggle language"
-          >
-            {lang === 'en' ? 'EN' : 'HI'}
-          </button>
-
-          <span className="util-sep" aria-hidden="true" />
-
-          <button
-            type="button"
-            className="util-btn"
-            onClick={() => onStep(-1)}
-            disabled={activeIndex === 0}
-            style={{ opacity: activeIndex === 0 ? 0.32 : 1 }}
-            title="Previous viewpoint"
-            aria-label="Previous viewpoint"
-          >
-            <ChevronLeft size={14} />
-          </button>
-          <button
-            type="button"
-            className="util-btn"
-            onClick={() => onStep(1)}
-            disabled={activeIndex === VIEWPOINTS.length - 1}
-            style={{ opacity: activeIndex === VIEWPOINTS.length - 1 ? 0.32 : 1 }}
-            title="Next viewpoint"
-            aria-label="Next viewpoint"
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
       </header>
 
       <footer className="hud-bottom">
-        <div className="glass-pill telemetry-pill" aria-live="polite">
+        <div className="hud-bottom-meta" aria-live="polite">
           <span className="slide-counter">
             {currentView.indexLabel} / {totalLabel}
           </span>
+          <span className="hud-dot" aria-hidden="true">·</span>
           <span className="telemetry-detail">
             {currentView.coords} · {grainLabel.toLowerCase()}
           </span>
@@ -141,10 +49,10 @@ export const HudChrome: React.FC<HudChromeProps> = ({
           href={PROFILE.linkedinUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="glass-pill linkedin-pill"
+          className="hud-linkedin-link"
         >
-          <Linkedin size={13} />
           <span>{PROFILE.linkedinLabel}</span>
+          <ArrowUpRight size={13} />
         </a>
       </footer>
     </>

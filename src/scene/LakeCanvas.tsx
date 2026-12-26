@@ -5,7 +5,6 @@ import { buildParticleTitleBuffers, detectParticleTier } from './particleText';
 
 interface LakeCanvasProps {
   activeSectionIndex: number;
-  isLightTheme: boolean;
   onTierDetected?: (label: string, count: number) => void;
   onWebglStatus?: (ok: boolean) => void;
 }
@@ -20,7 +19,6 @@ const SKY_VERT = /* glsl */ `
 
 const SKY_FRAG = /* glsl */ `
   uniform float uTime;
-  uniform float uLightMode;
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -30,101 +28,33 @@ const SKY_FRAG = /* glsl */ `
   void main() {
     float h = clamp(vUv.y, 0.0, 1.0);
 
-    vec3 darkZenith = vec3(0.062, 0.082, 0.110);
-    vec3 darkMid = vec3(0.106, 0.133, 0.173);
-    vec3 darkHorizon = vec3(0.227, 0.239, 0.271);
-    vec3 darkWarmGlow = vec3(0.41, 0.29, 0.20);
+    vec3 zenith = vec3(0.055, 0.072, 0.098);
+    vec3 mid = vec3(0.106, 0.133, 0.173);
+    vec3 horizon = vec3(0.227, 0.239, 0.271);
+    vec3 warmDusk = vec3(0.42, 0.30, 0.21);
 
-    vec3 lightZenith = vec3(0.67, 0.74, 0.83);
-    vec3 lightMid = vec3(0.81, 0.85, 0.90);
-    vec3 lightHorizon = vec3(0.92, 0.89, 0.85);
-    vec3 lightWarmGlow = vec3(0.97, 0.87, 0.74);
+    vec3 col = mix(horizon, mid, smoothstep(0.18, 0.56, h));
+    col = mix(col, zenith, smoothstep(0.52, 0.96, h));
 
-    vec3 zenith = mix(darkZenith, lightZenith, uLightMode);
-    vec3 mid = mix(darkMid, lightMid, uLightMode);
-    vec3 horizon = mix(darkHorizon, lightHorizon, uLightMode);
-    vec3 warmGlow = mix(darkWarmGlow, lightWarmGlow, uLightMode);
+    // Soft twilight glow behind the valley
+    float duskBand = exp(-pow((h - 0.22) * 6.8, 2.0));
+    float centerGlow = exp(-pow((vUv.x - 0.5) * 2.0, 2.0));
+    col += warmDusk * duskBand * centerGlow * 0.45;
 
-    vec3 col = mix(horizon, mid, smoothstep(0.16, 0.54, h));
-    col = mix(col, zenith, smoothstep(0.50, 0.95, h));
-
-    float duskBand = exp(-pow((h - 0.21) * 7.2, 2.0));
-    float centerGlow = exp(-pow((vUv.x - 0.52) * 2.1, 2.0));
-    col += warmGlow * duskBand * centerGlow * (0.44 - 0.20 * uLightMode);
-
-    // Subtle twilight stars above horizon (dark mode)
-    if (uLightMode < 0.85 && h > 0.43) {
-      vec2 grid = floor(vUv * vec2(280.0, 150.0));
-      vec2 f = fract(vUv * vec2(280.0, 150.0)) - 0.5;
+    // Quiet stars in upper twilight sky
+    if (h > 0.46) {
+      vec2 grid = floor(vUv * vec2(260.0, 140.0));
+      vec2 f = fract(vUv * vec2(260.0, 140.0)) - 0.5;
       float n = hash(grid);
-      if (n > 0.9942) {
+      if (n > 0.9952) {
         float d = length(f);
-        float twinkle = 0.55 + 0.45 * sin(uTime * (1.2 + n * 4.0) + n * 40.0);
-        float star = smoothstep(0.20, 0.02, d) * twinkle * smoothstep(0.43, 0.76, h);
-        col += vec3(0.98, 0.91, 0.74) * star * (1.0 - uLightMode) * 0.78;
+        float twinkle = 0.55 + 0.45 * sin(uTime * (1.1 + n * 3.5) + n * 40.0);
+        float star = smoothstep(0.18, 0.02, d) * twinkle * smoothstep(0.46, 0.78, h);
+        col += vec3(0.98, 0.92, 0.78) * star * 0.65;
       }
     }
 
     gl_FragColor = vec4(col, 1.0);
-  }
-`;
-
-const RIDGE_VERT = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const RIDGE_FRAG = /* glsl */ `
-  uniform float uSeed;
-  uniform float uHeightScale;
-  uniform float uFogAmount;
-  uniform float uLightMode;
-  uniform vec3 uBaseColor;
-  varying vec2 vUv;
-
-  float hash1(float p) {
-    return fract(sin(p * 127.1 + uSeed * 31.7) * 43758.5453);
-  }
-
-  float noise1(float x) {
-    float i = floor(x);
-    float f = fract(x);
-    float u = f * f * (3.0 - 2.0 * f);
-    return mix(hash1(i), hash1(i + 1.0), u);
-  }
-
-  void main() {
-    float x = vUv.x * 15.0 + uSeed * 7.3;
-    float mountain =
-      0.24 * noise1(x * 0.34) +
-      0.16 * noise1(x * 0.92) +
-      0.07 * noise1(x * 2.35);
-
-    // Organic varied pine silhouette clusters
-    float pineFreq = vUv.x * 210.0 + uSeed * 19.0;
-    float pineCell = floor(pineFreq);
-    float jitter = (hash1(pineCell + 5.1) - 0.5) * 0.36;
-    float pineLocal = abs(fract(pineFreq) - 0.5 + jitter) * 2.2;
-    float treePresent = step(0.18, hash1(pineCell + 11.3));
-    float pineH = treePresent * (0.018 + 0.062 * hash1(pineCell)) * max(0.0, 1.0 - pineLocal * 0.95);
-    float fineBranches = 0.008 * sin(pineLocal * 18.0) * treePresent * max(0.0, 1.0 - pineLocal);
-
-    float ridgeLine = 0.14 + mountain * uHeightScale + pineH + fineBranches;
-    if (vUv.y > ridgeLine) discard;
-
-    float mist = smoothstep(0.0, ridgeLine, vUv.y);
-    vec3 darkCol = mix(uBaseColor * 0.82, uBaseColor, mist);
-    vec3 lightCol = mix(vec3(0.55, 0.62, 0.70), vec3(0.41, 0.49, 0.58), mist);
-    vec3 col = mix(darkCol, lightCol, uLightMode);
-
-    vec3 fogTarget = mix(vec3(0.20, 0.22, 0.26), vec3(0.86, 0.87, 0.89), uLightMode);
-    col = mix(col, fogTarget, uFogAmount);
-
-    float alpha = smoothstep(0.0, 0.05, vUv.y);
-    gl_FragColor = vec4(col, alpha);
   }
 `;
 
@@ -139,7 +69,6 @@ const WATER_VERT = /* glsl */ `
 
 const WATER_FRAG = /* glsl */ `
   uniform float uTime;
-  uniform float uLightMode;
   uniform vec3 uLanternPos;
   uniform vec3 uTitlePos;
   uniform vec2 uPointer;
@@ -148,48 +77,70 @@ const WATER_FRAG = /* glsl */ `
   void main() {
     vec2 p = vWorldPos.xz;
 
-    float w1 = sin(p.x * 1.45 + uTime * 0.72 + cos(p.y * 0.88) * 1.35);
-    float w2 = sin(p.x * 3.1 - p.y * 2.05 + uTime * 1.18);
-    float w3 = cos(p.x * 5.8 + p.y * 4.8 - uTime * 1.55);
+    // Calm multi-octave twilight ripples
+    float w1 = sin(p.x * 1.45 + uTime * 0.68 + cos(p.y * 0.85) * 1.3);
+    float w2 = sin(p.x * 3.2 - p.y * 2.1 + uTime * 1.12);
+    float w3 = cos(p.x * 6.1 + p.y * 5.0 - uTime * 1.48);
     float ripple = w1 * 0.48 + w2 * 0.34 + w3 * 0.18;
 
     float ptrDist = length(p - vec2(uPointer.x * 6.0, -uPointer.y * 4.0 + 2.0));
-    ripple += sin(ptrDist * 4.8 - uTime * 4.2) * exp(-ptrDist * 0.6) * 0.28;
+    ripple += sin(ptrDist * 4.6 - uTime * 4.0) * exp(-ptrDist * 0.65) * 0.22;
 
-    float fresnel = clamp(0.16 + 0.70 * smoothstep(-2.0, -28.0, vWorldPos.z), 0.12, 0.92);
+    float fresnel = clamp(0.14 + 0.74 * smoothstep(-1.5, -24.0, vWorldPos.z), 0.12, 0.92);
 
-    vec3 deepCol = mix(vec3(0.048, 0.068, 0.095), vec3(0.49, 0.58, 0.67), uLightMode);
-    vec3 reflectCol = mix(vec3(0.18, 0.205, 0.248), vec3(0.84, 0.85, 0.87), uLightMode);
+    vec3 deepCol = vec3(0.042, 0.060, 0.086);
+    vec3 reflectCol = vec3(0.165, 0.190, 0.232);
 
-    vec3 col = mix(deepCol, reflectCol, fresnel + ripple * 0.042);
+    vec3 col = mix(deepCol, reflectCol, fresnel + ripple * 0.036);
 
-    // Subtle pine reflection band near far shoreline
-    float shoreShadow = smoothstep(-26.0, -14.0, vWorldPos.z) * (1.0 - smoothstep(-14.0, -6.0, vWorldPos.z));
-    col *= 1.0 - shoreShadow * (0.30 - 0.14 * uLightMode);
+    // Mountain silhouette shadow reflected on water
+    float shoreShadow = smoothstep(-24.0, -13.0, vWorldPos.z) * (1.0 - smoothstep(-13.0, -5.5, vWorldPos.z));
+    col *= 1.0 - shoreShadow * 0.34;
 
-    // Crisp broken-mirror golden reflection column from dock lantern
+    // Shimmering broken-mirror golden reflection column from dock lantern
     vec2 toLantern = vWorldPos.xz - uLanternPos.xz;
-    float dx = toLantern.x + ripple * (0.12 + 0.035 * max(toLantern.y, 0.0));
-    float lanternColumn = exp(-abs(dx) * 3.5) * exp(-max(0.0, vWorldPos.z - uLanternPos.z) * 0.15) * smoothstep(-6.0, 2.2, vWorldPos.z);
-    float glint = smoothstep(0.35, 0.98, 0.52 + 0.48 * sin(p.y * 9.5 + ripple * 3.2 + uTime * 1.9));
+    float dx = toLantern.x + ripple * (0.11 + 0.032 * max(toLantern.y, 0.0));
+    float lanternColumn = exp(-abs(dx) * 3.4) * exp(-max(0.0, vWorldPos.z - uLanternPos.z) * 0.14) * smoothstep(-6.0, 2.4, vWorldPos.z);
+    float glint = smoothstep(0.32, 0.98, 0.52 + 0.48 * sin(p.y * 9.8 + ripple * 3.1 + uTime * 1.85));
     vec3 goldGlow = vec3(0.965, 0.827, 0.541);
     vec3 amberGlow = vec3(0.898, 0.663, 0.361);
-    col += mix(amberGlow, goldGlow, glint) * lanternColumn * (0.55 + 0.72 * glint) * (1.0 - 0.45 * uLightMode);
+    col += mix(amberGlow, goldGlow, glint) * lanternColumn * (0.58 + 0.75 * glint);
 
-    float lanternRadial = exp(-length(toLantern) * 1.05);
-    col += goldGlow * lanternRadial * 0.34 * (1.0 - 0.4 * uLightMode);
+    float lanternRadial = exp(-length(toLantern) * 0.98);
+    col += goldGlow * lanternRadial * 0.36;
 
-    // Subtle golden shimmer under the 120k particle title
+    // Subtle specular reflection under the 120,000-grain gold title
     float titleDx = (vWorldPos.x - uTitlePos.x) + ripple * 0.20;
-    float titleRefl = exp(-pow(titleDx * 0.30, 2.0)) * smoothstep(-11.0, 3.8, vWorldPos.z) * (1.0 - smoothstep(3.8, 8.5, vWorldPos.z));
-    col += goldGlow * titleRefl * (0.08 + 0.09 * glint) * (1.0 - 0.45 * uLightMode);
+    float titleRefl = exp(-pow(titleDx * 0.28, 2.0)) * smoothstep(-11.0, 3.8, vWorldPos.z) * (1.0 - smoothstep(3.8, 8.5, vWorldPos.z));
+    col += goldGlow * titleRefl * (0.075 + 0.08 * glint);
 
-    // Far horizon mist blend
-    float farFog = smoothstep(-12.0, -32.0, vWorldPos.z);
-    vec3 horizonFog = mix(vec3(0.21, 0.225, 0.26), vec3(0.87, 0.86, 0.85), uLightMode);
-    col = mix(col, horizonFog, farFog * 0.88);
+    // Distant horizon mist blend
+    float farFog = smoothstep(-11.5, -28.0, vWorldPos.z);
+    vec3 horizonFog = vec3(0.205, 0.220, 0.254);
+    col = mix(col, horizonFog, farFog * 0.92);
 
     gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+const MIST_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const MIST_FRAG = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+
+  void main() {
+    float wave = 0.5 + 0.5 * sin(vUv.x * 12.0 + uTime * 0.18) * cos(vUv.x * 5.0 - uTime * 0.11);
+    float vert = smoothstep(0.0, 0.28, vUv.y) * (1.0 - smoothstep(0.32, 1.0, vUv.y));
+    float horiz = smoothstep(0.0, 0.2, vUv.x) * (1.0 - smoothstep(0.8, 1.0, vUv.x));
+    float alpha = vert * horiz * (0.14 + 0.12 * wave);
+    gl_FragColor = vec4(vec3(0.24, 0.26, 0.30), alpha);
   }
 `;
 
@@ -201,7 +152,6 @@ const PARTICLE_VERT = /* glsl */ `
   uniform float uTime;
   uniform float uScrollMorph;
   uniform float uPixelRatio;
-  uniform float uLightMode;
   uniform vec3 uHoverPos;
   uniform float uHoverActive;
 
@@ -219,48 +169,38 @@ const PARTICLE_VERT = /* glsl */ `
 
     vec3 basePos = mix(position, aScatter, easedMorph);
 
-    float driftAmp = isAmbient ? 0.22 : (0.008 + 0.14 * easedMorph);
+    float driftAmp = isAmbient ? 0.24 : (0.007 + 0.14 * easedMorph);
     basePos.x += sin(uTime * 0.55 * speed + phase) * driftAmp;
     basePos.y += cos(uTime * 0.65 * speed + phase * 1.3) * driftAmp * 0.85;
     basePos.z += sin(uTime * 0.45 * speed + phase * 0.7) * driftAmp * 0.5;
 
     vec3 diff = basePos - uHoverPos;
     float dist = length(diff.xy);
-    float radius = 1.55;
+    float radius = 1.6;
     if (uHoverActive > 0.01 && dist < radius) {
       float falloff = pow(1.0 - dist / radius, 2.0) * uHoverActive;
       vec2 dir = dist > 0.001 ? normalize(diff.xy) : vec2(cos(phase), sin(phase));
       vec2 swirl = vec2(-dir.y, dir.x);
-      basePos.xy += dir * falloff * 1.05 + swirl * falloff * 0.5 * sin(phase + uTime * 2.5);
+      basePos.xy += dir * falloff * 1.08 + swirl * falloff * 0.52 * sin(phase + uTime * 2.4);
       basePos.z += falloff * 0.75 * cos(phase * 2.0);
     }
 
     vec4 mvPosition = modelViewMatrix * vec4(basePos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    // Tight, crisp grain sizing so Cormorant Garamond serifs stay razor-sharp
-    float baseSize = isAmbient ? (1.8 + abs(sizeFlag) * 1.1) : (1.55 + sizeFlag * 0.85);
+    float baseSize = isAmbient ? (1.8 + abs(sizeFlag) * 1.1) : (1.52 + sizeFlag * 0.82);
     float perspectiveSize = baseSize * uPixelRatio * (9.2 / max(-mvPosition.z, 2.0));
-    gl_PointSize = clamp(perspectiveSize, 1.0, 5.2);
+    gl_PointSize = clamp(perspectiveSize, 1.0, 5.0);
 
-    float twinkle = 0.76 + 0.24 * sin(uTime * (1.5 + speed) + phase * 3.1);
-    float fadeScroll = isAmbient ? 0.72 : mix(1.0, 0.30, easedMorph);
+    float twinkle = 0.76 + 0.24 * sin(uTime * (1.4 + speed) + phase * 3.1);
+    float fadeScroll = isAmbient ? 0.72 : mix(1.0, 0.28, easedMorph);
 
-    // GPU-driven champagne gold <-> burnished bronze palette (zero CPU rebuild on theme switch)
-    vec3 darkDeep = vec3(0.898, 0.663, 0.361);
-    vec3 darkBright = vec3(0.965, 0.827, 0.541);
-    vec3 darkSpark = vec3(1.0, 0.945, 0.81);
+    vec3 deepGold = vec3(0.898, 0.663, 0.361);
+    vec3 brightGold = vec3(0.965, 0.827, 0.541);
+    vec3 sparkIvory = vec3(1.0, 0.945, 0.82);
 
-    vec3 lightDeep = vec3(0.55, 0.32, 0.07);
-    vec3 lightBright = vec3(0.76, 0.49, 0.14);
-    vec3 lightSpark = vec3(0.88, 0.68, 0.30);
-
-    vec3 deep = mix(darkDeep, lightDeep, uLightMode);
-    vec3 bright = mix(darkBright, lightBright, uLightMode);
-    vec3 spark = mix(darkSpark, lightSpark, uLightMode);
-
-    vec3 grad = mix(deep, bright, aShade);
-    vColor = aShade > 0.88 ? spark : grad;
+    vec3 grad = mix(deepGold, brightGold, aShade);
+    vColor = aShade > 0.89 ? sparkIvory : grad;
     vAlpha = twinkle * fadeScroll;
   }
 `;
@@ -273,7 +213,7 @@ const PARTICLE_FRAG = /* glsl */ `
     vec2 uv = gl_PointCoord - 0.5;
     float d2 = dot(uv, uv);
     if (d2 > 0.25) discard;
-    float core = exp(-d2 * 19.0);
+    float core = exp(-d2 * 19.5);
     gl_FragColor = vec4(vColor, core * vAlpha * 0.92);
   }
 `;
@@ -295,31 +235,28 @@ function createLanternGlowTexture(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(c);
 }
 
+function terrainHeight(x: number, z: number): number {
+  const bowl = Math.max(0, (-z - 12.0) * 0.19);
+  const wing = Math.pow(Math.abs(x) * 0.048, 1.55);
+  const ridges =
+    Math.sin(x * 0.18 + z * 0.14) * 1.15 +
+    Math.cos(x * 0.42 - z * 0.28) * 0.58 +
+    Math.sin(x * 0.95 + z * 0.65) * 0.25;
+  return (bowl + wing) * 1.15 + ridges * Math.min(1, bowl * 0.45) - 0.35;
+}
+
 export const LakeCanvas: React.FC<LakeCanvasProps> = ({
   activeSectionIndex,
-  isLightTheme,
   onTierDetected,
   onWebglStatus,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
-
   const activeIdxRef = useRef(activeSectionIndex);
-  const lightThemeRef = useRef(isLightTheme);
-  const particlesMatRef = useRef<THREE.ShaderMaterial | null>(null);
 
   useEffect(() => {
     activeIdxRef.current = activeSectionIndex;
   }, [activeSectionIndex]);
-
-  useEffect(() => {
-    lightThemeRef.current = isLightTheme;
-    const mat = particlesMatRef.current;
-    if (mat) {
-      mat.blending = isLightTheme ? THREE.NormalBlending : THREE.AdditiveBlending;
-      mat.needsUpdate = true;
-    }
-  }, [isLightTheme]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -339,7 +276,6 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
     }
 
     onWebglStatus?.(true);
-    // Cap pixel ratio at 1.6 for sharp particles with ~36% lower fragment fill-rate vs DPR 2
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.6);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -348,6 +284,8 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2('#272b33', 0.022);
+
     const camera = new THREE.PerspectiveCamera(
       46,
       container.clientWidth / Math.max(container.clientHeight, 1),
@@ -359,93 +297,122 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
     const currentLookAt = new THREE.Vector3(...initView.cameraTarget);
     camera.lookAt(currentLookAt);
 
-    // 1) Twilight Sky
-    const skyUniforms = {
-      uTime: { value: 0 },
-      uLightMode: { value: lightThemeRef.current ? 1.0 : 0.0 },
-    };
+    // 1) Twilight Sky Backdrop
+    const skyUniforms = { uTime: { value: 0 } };
+    const skyGeo = new THREE.PlaneGeometry(120, 62);
     const skyMat = new THREE.ShaderMaterial({
       vertexShader: SKY_VERT,
       fragmentShader: SKY_FRAG,
       uniforms: skyUniforms,
       depthWrite: false,
+      fog: false,
     });
-    const skyGeo = new THREE.PlaneGeometry(110, 56);
     const skyPlane = new THREE.Mesh(skyGeo, skyMat);
-    skyPlane.position.set(0, 12, -42);
+    skyPlane.position.set(0, 14, -44);
     scene.add(skyPlane);
 
-    // 2) Parallax Pine Ridges
-    const ridgeConfigs = [
-      { z: -34, y: 3.1, w: 84, h: 12, seed: 1.4, heightScale: 1.15, fog: 0.62, color: new THREE.Color('#1a222d') },
-      { z: -25, y: 2.35, w: 68, h: 9.5, seed: 3.9, heightScale: 0.95, fog: 0.36, color: new THREE.Color('#141b24') },
-      { z: -17, y: 1.65, w: 54, h: 7.2, seed: 7.1, heightScale: 0.78, fog: 0.14, color: new THREE.Color('#0f151d') },
-    ];
-    const ridgeUniformsList: Array<{ uLightMode: { value: number } }> = [];
-    const ridgeMeshes: THREE.Mesh[] = [];
-    const ridgeGeos: THREE.BufferGeometry[] = [];
-    const ridgeMats: THREE.ShaderMaterial[] = [];
+    // 2) True 3D Displaced Mountain Basin + Instanced Pine Silhouettes
+    const terrainGeo = new THREE.PlaneGeometry(76, 30, 110, 44);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const posAttr = terrainGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const vz = posAttr.getZ(i) - 24;
+      posAttr.setY(i, terrainHeight(vx, vz));
+    }
+    terrainGeo.computeVertexNormals();
 
-    ridgeConfigs.forEach((cfg) => {
-      const uniforms = {
-        uSeed: { value: cfg.seed },
-        uHeightScale: { value: cfg.heightScale },
-        uFogAmount: { value: cfg.fog },
-        uLightMode: { value: lightThemeRef.current ? 1.0 : 0.0 },
-        uBaseColor: { value: cfg.color },
-      };
-      ridgeUniformsList.push(uniforms);
-      const geo = new THREE.PlaneGeometry(cfg.w, cfg.h);
-      const mat = new THREE.ShaderMaterial({
-        vertexShader: RIDGE_VERT,
-        fragmentShader: RIDGE_FRAG,
-        uniforms,
-        transparent: true,
-        depthWrite: false,
-      });
-      ridgeGeos.push(geo);
-      ridgeMats.push(mat);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(0, cfg.y, cfg.z);
-      scene.add(mesh);
-      ridgeMeshes.push(mesh);
+    const terrainMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#131922'),
+      roughness: 0.96,
+      metalness: 0.02,
+      flatShading: true,
     });
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.position.set(0, 0, -24);
+    scene.add(terrainMesh);
+
+    // Instanced 3D Pine Trees along the shoreline & ridges (single draw call)
+    const pineCount = 360;
+    const pineGeo = new THREE.ConeGeometry(0.42, 2.2, 6);
+    pineGeo.translate(0, 1.1, 0);
+    const pineMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#0c1118'),
+      roughness: 0.95,
+      flatShading: true,
+    });
+    const pines = new THREE.InstancedMesh(pineGeo, pineMat, pineCount);
+    const dummy = new THREE.Object3D();
+    let pSeed = 918273;
+    const nextRand = () => {
+      pSeed = (pSeed * 16807) % 2147483647;
+      return (pSeed - 1) / 2147483646;
+    };
+
+    for (let i = 0; i < pineCount; i++) {
+      const px = (nextRand() - 0.5) * 60;
+      const pz = -13.2 - nextRand() * 16.0;
+      const py = Math.max(-0.15, terrainHeight(px, pz) - 0.1);
+      const s = 0.55 + nextRand() * 1.15;
+      dummy.position.set(px, py, pz);
+      dummy.scale.set(s * (0.75 + nextRand() * 0.4), s, s * (0.75 + nextRand() * 0.4));
+      dummy.rotation.y = nextRand() * Math.PI;
+      dummy.updateMatrix();
+      pines.setMatrixAt(i, dummy.matrix);
+    }
+    pines.instanceMatrix.needsUpdate = true;
+    scene.add(pines);
+
+    // Drifting shoreline mist layer
+    const mistUniforms = { uTime: { value: 0 } };
+    const mistGeo = new THREE.PlaneGeometry(58, 4.2);
+    const mistMat = new THREE.ShaderMaterial({
+      vertexShader: MIST_VERT,
+      fragmentShader: MIST_FRAG,
+      uniforms: mistUniforms,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+    });
+    const mistMesh = new THREE.Mesh(mistGeo, mistMat);
+    mistMesh.position.set(0, 1.35, -13.0);
+    scene.add(mistMesh);
 
     // 3) Reflective Lake Shader Plane
-    const lanternWorldPos = new THREE.Vector3(2.8, 0.72, 2.65);
-    const titleWorldPos = new THREE.Vector3(0, 2.86, 0.2);
+    const lanternWorldPos = new THREE.Vector3(2.35, 0.72, 2.25);
+    const titleWorldPos = new THREE.Vector3(0, 2.9, 0.2);
 
     const waterUniforms = {
       uTime: { value: 0 },
-      uLightMode: { value: lightThemeRef.current ? 1.0 : 0.0 },
       uLanternPos: { value: lanternWorldPos },
       uTitlePos: { value: titleWorldPos },
       uPointer: { value: new THREE.Vector2(0, 0) },
     };
-    const waterGeo = new THREE.PlaneGeometry(88, 56, 1, 1);
+    const waterGeo = new THREE.PlaneGeometry(92, 58, 1, 1);
     const waterMat = new THREE.ShaderMaterial({
       vertexShader: WATER_VERT,
       fragmentShader: WATER_FRAG,
       uniforms: waterUniforms,
+      fog: false,
     });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
     waterMesh.rotation.x = -Math.PI / 2;
     waterMesh.position.set(0, 0, -10);
     scene.add(waterMesh);
 
-    // 4) Weathered Wooden Dock + Sculpted Lantern (Lower-Right)
+    // 4) Weathered Wooden Dock + Lantern (Lower-Right Foreground)
     const dockGroup = new THREE.Group();
-    dockGroup.position.set(3.35, 0, 3.9);
-    dockGroup.rotation.y = -0.34;
+    dockGroup.position.set(2.9, 0, 3.45);
+    dockGroup.rotation.y = -0.35;
     scene.add(dockGroup);
 
     const woodMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#3b2f28'),
+      color: new THREE.Color('#3a2e27'),
       roughness: 0.9,
       metalness: 0.05,
     });
     const darkWoodMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#231c18'),
+      color: new THREE.Color('#221b17'),
       roughness: 0.95,
       metalness: 0.04,
     });
@@ -489,7 +456,6 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
       dockGroup.add(post);
     });
 
-    // Sculpted Lantern
     const lx = -0.58;
     const lz = -1.52;
     const lanternBase = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.112, 0.055, 8), ironMat);
@@ -503,7 +469,6 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
     lanternGlass.position.set(lx, 0.48, lz);
     dockGroup.add(lanternGlass);
 
-    // 4 wrought-iron corner struts around lantern glass
     for (let s = 0; s < 4; s++) {
       const ang = (s * Math.PI) / 2 + Math.PI / 4;
       const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 6), ironMat);
@@ -523,13 +488,14 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
+        fog: false,
       })
     );
     glowSprite.position.set(lx, 0.49, lz);
-    glowSprite.scale.set(1.5, 1.5, 1);
+    glowSprite.scale.set(1.55, 1.55, 1);
     dockGroup.add(glowSprite);
 
-    const lanternLight = new THREE.PointLight('#f6d38a', 4.6, 11, 1.6);
+    const lanternLight = new THREE.PointLight('#f6d38a', 4.8, 12, 1.55);
     lanternLight.position.set(lx, 0.54, lz);
     dockGroup.add(lanternLight);
 
@@ -550,7 +516,6 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
       uTime: { value: 0 },
       uScrollMorph: { value: 0 },
       uPixelRatio: { value: pixelRatio },
-      uLightMode: { value: lightThemeRef.current ? 1.0 : 0.0 },
       uHoverPos: { value: new THREE.Vector3(999, 999, 0) },
       uHoverActive: { value: 0 },
     };
@@ -561,9 +526,9 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
       uniforms: particleUniforms,
       transparent: true,
       depthWrite: false,
-      blending: lightThemeRef.current ? THREE.NormalBlending : THREE.AdditiveBlending,
+      blending: THREE.AdditiveBlending,
+      fog: false,
     });
-    particlesMatRef.current = particleMat;
 
     const particleGeo = new THREE.BufferGeometry();
     const particlePoints = new THREE.Points(particleGeo, particleMat);
@@ -626,7 +591,6 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      // Skip GPU work when tab is hidden
       if (document.hidden) {
         clock.getDelta();
         return;
@@ -637,21 +601,12 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
 
       pointerNdc.lerp(pointerTargetNdc, 1 - Math.exp(-dt * 8.0));
 
-      const targetLight = lightThemeRef.current ? 1.0 : 0.0;
-      const nextLight = THREE.MathUtils.lerp(skyUniforms.uLightMode.value, targetLight, 1 - Math.exp(-dt * 5.0));
-      skyUniforms.uLightMode.value = nextLight;
-      waterUniforms.uLightMode.value = nextLight;
-      particleUniforms.uLightMode.value = nextLight;
-      ridgeUniformsList.forEach((u) => {
-        u.uLightMode.value = nextLight;
-      });
-
       skyUniforms.uTime.value = elapsed;
+      mistUniforms.uTime.value = elapsed;
       waterUniforms.uTime.value = elapsed;
       waterUniforms.uPointer.value.copy(pointerNdc);
       particleUniforms.uTime.value = elapsed;
 
-      // Read scroll directly here so scrolling never causes React re-renders
       const vh = Math.max(window.innerHeight, 1);
       const targetMorph = THREE.MathUtils.clamp((window.scrollY / vh) * 1.45, 0, 1);
       particleUniforms.uScrollMorph.value = THREE.MathUtils.lerp(
@@ -675,17 +630,13 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
       );
 
       const flicker = 1 + Math.sin(elapsed * 2.6) * 0.06 + Math.sin(elapsed * 6.3) * 0.025;
-      lanternLight.intensity = 4.4 * flicker;
-      glowSprite.scale.set(1.48 * flicker, 1.48 * flicker, 1);
-
-      ridgeMeshes.forEach((mesh, idx) => {
-        mesh.position.x = -pointerNdc.x * (idx + 1) * 0.14;
-      });
+      lanternLight.intensity = 4.6 * flicker;
+      glowSprite.scale.set(1.52 * flicker, 1.52 * flicker, 1);
 
       const vp = VIEWPOINTS[activeIdxRef.current] || VIEWPOINTS[0];
       desiredCamPos.set(
-        vp.cameraPos[0] + pointerNdc.x * 0.32,
-        vp.cameraPos[1] + pointerNdc.y * 0.15,
+        vp.cameraPos[0] + pointerNdc.x * 0.34,
+        vp.cameraPos[1] + pointerNdc.y * 0.14,
         vp.cameraPos[2]
       );
       desiredTarget.set(
@@ -714,10 +665,14 @@ export const LakeCanvas: React.FC<LakeCanvasProps> = ({
       particleMat.dispose();
       skyGeo.dispose();
       skyMat.dispose();
+      terrainGeo.dispose();
+      terrainMat.dispose();
+      pineGeo.dispose();
+      pineMat.dispose();
+      mistGeo.dispose();
+      mistMat.dispose();
       waterGeo.dispose();
       waterMat.dispose();
-      ridgeGeos.forEach((g) => g.dispose());
-      ridgeMats.forEach((m) => m.dispose());
       glowTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

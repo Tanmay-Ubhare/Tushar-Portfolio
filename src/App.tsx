@@ -1,6 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { lakeAudio } from './audio/lakeAudio';
-import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { HeroSection } from './components/HeroSection';
@@ -13,17 +11,9 @@ import { LakeCanvas } from './scene/LakeCanvas';
 export const App: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
-  const [audioOn, setAudioOn] = useState(false);
-  const [isLightTheme, setIsLightTheme] = useState(false);
-  const [lang, setLang] = useState<'en' | 'hi'>('en');
   const [grainLabel, setGrainLabel] = useState('120,000 GRAINS');
   const [webglActive, setWebglActive] = useState(true);
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', isLightTheme ? 'light' : 'dark');
-  }, [isLightTheme]);
-
-  // Only trigger React state update when the active viewpoint section actually changes
   useEffect(() => {
     let rafQueued = false;
     const evaluateSection = () => {
@@ -61,19 +51,6 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  const handleStep = useCallback(
-    (delta: -1 | 1) => {
-      const next = Math.min(Math.max(activeIndex + delta, 0), VIEWPOINTS.length - 1);
-      navigateToSection(VIEWPOINTS[next].id);
-    },
-    [activeIndex, navigateToSection]
-  );
-
-  const handleToggleAudio = useCallback(() => {
-    const nextState = lakeAudio.toggle();
-    setAudioOn(nextState);
-  }, []);
-
   const handleTierDetected = useCallback((label: string) => {
     setGrainLabel(label);
   }, []);
@@ -82,7 +59,6 @@ export const App: React.FC = () => {
     <>
       <LakeCanvas
         activeSectionIndex={activeIndex}
-        isLightTheme={isLightTheme}
         onTierDetected={handleTierDetected}
         onWebglStatus={setWebglActive}
       />
@@ -91,23 +67,14 @@ export const App: React.FC = () => {
         <HudChrome
           activeIndex={activeIndex}
           onNavigate={navigateToSection}
-          onStep={handleStep}
-          audioOn={audioOn}
-          onToggleAudio={handleToggleAudio}
-          isLightTheme={isLightTheme}
-          onToggleTheme={() => setIsLightTheme((prev) => !prev)}
-          lang={lang}
-          onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
           grainLabel={grainLabel}
         />
 
         <main>
           <HeroSection
             onNavigate={navigateToSection}
-            lang={lang}
             webglActive={webglActive}
           />
-          <AboutSection />
           <ExperienceSection />
           <ProjectsSection />
           <SkillsSection />

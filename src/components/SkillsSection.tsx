@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { Award } from 'lucide-react';
-import { CERTIFICATIONS, SKILL_GROUPS, SkillCategory } from '../data/portfolioData';
+import { CERTIFICATIONS, EDUCATION, SKILL_GROUPS, SkillCategory } from '../data/portfolioData';
 
 const FILTERS: Array<{ id: SkillCategory; label: string }> = [
-  { id: 'all', label: 'All Capabilities' },
+  { id: 'all', label: 'All' },
   { id: 'languages', label: 'Languages' },
-  { id: 'frameworks', label: 'Frameworks & Libs' },
+  { id: 'frameworks', label: 'Frameworks' },
   { id: 'devops', label: 'DB & DevOps' },
   { id: 'networking', label: 'Networking' },
   { id: 'core', label: 'Core CS' },
@@ -20,119 +19,72 @@ export const SkillsSection: React.FC = () => {
       : SKILL_GROUPS.filter((g) => g.category === filter);
 
   return (
-    <section id="skills" className="section-band" aria-label="Skills and Certifications">
+    <section id="skills" className="section-band" aria-label="Skills, Certifications, and Education">
       <div className="section-header interactive-surface">
         <div>
-          <div className="section-kicker">05 · Skills &amp; Certifications</div>
-          <h2 className="section-title">Technical Matrix</h2>
+          <span className="index-label">04 / Capabilities</span>
+          <h2 className="section-title">Skills &amp; Credentials</h2>
         </div>
-        <p className="section-lead">
-          Filter across full-stack frameworks, local AI tooling, DevOps pipelines, and Cisco/TCP-IP network engineering.
-        </p>
+
+        <div className="tab-row" role="tablist" aria-label="Skill category filter">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={filter === f.id}
+              className={`tab-link ${filter === f.id ? 'active' : ''}`}
+              onClick={() => setFilter(f.id)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="filter-bar interactive-surface" role="tablist" aria-label="Skill category filter">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            role="tab"
-            aria-selected={filter === f.id}
-            className={`filter-pill ${filter === f.id ? 'active' : ''}`}
-            onClick={() => setFilter(f.id)}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="skills-grid interactive-surface">
+      <div className="editorial-sheet interactive-surface" style={{ padding: '10px 34px 26px' }}>
         {visibleGroups.map((group) => (
-          <article key={group.category} className="glass-card skill-card">
-            <h3
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '1.5rem',
-                fontWeight: 600,
-                margin: '0 0 4px',
-              }}
-            >
-              {group.title}
-            </h3>
-            <p
-              style={{
-                fontSize: '0.8rem',
-                color: 'var(--text-muted)',
-                margin: '0 0 14px',
-              }}
-            >
-              {group.subtitle}
-            </p>
-            <div className="chip-row">
-              {group.items.map((item) => (
-                <span key={item} className="chip">
-                  {item}
-                </span>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div className="certs-row interactive-surface">
-        {CERTIFICATIONS.map((cert) => (
-          <article
-            key={cert.title}
-            className="glass-card"
-            style={{
-              padding: '20px 24px',
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: 14,
-            }}
-          >
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 12,
-                display: 'grid',
-                placeItems: 'center',
-                background: 'var(--gold-soft)',
-                border: '1px solid rgba(246, 211, 138, 0.3)',
-                flexShrink: 0,
-              }}
-            >
-              <Award size={18} color="var(--gold)" />
-            </div>
+          <div key={group.category} className="spec-table-row">
             <div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.68rem',
-                  color: 'var(--gold)',
-                  letterSpacing: '0.08em',
-                  marginBottom: 4,
-                }}
-              >
-                {cert.highlight}
-              </div>
-              <h4
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '1.3rem',
-                  fontWeight: 600,
-                  margin: '0 0 3px',
-                }}
-              >
-                {cert.title}
-              </h4>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                {cert.issuer}
-              </div>
+              <div className="spec-row-title">{group.title}</div>
+              <div className="hairline-sub">{group.subtitle}</div>
             </div>
-          </article>
+            <div className="spec-row-items">
+              {group.items.join('  ·  ')}
+            </div>
+          </div>
         ))}
+
+        <div className="credentials-split">
+          <div>
+            <div className="side-heading" style={{ marginTop: 24 }}>Certifications</div>
+            {CERTIFICATIONS.map((cert) => (
+              <div key={cert.title} className="hairline-row">
+                <div className="edu-top">
+                  <span className="spec-title">{cert.title}</span>
+                  <span className="edu-score">{cert.highlight}</span>
+                </div>
+                <div className="hairline-sub">{cert.issuer}</div>
+              </div>
+            ))}
+          </div>
+
+          <div>
+            <div className="side-heading" style={{ marginTop: 24 }}>Education</div>
+            {EDUCATION.map((edu) => (
+              <div key={edu.institution} className="hairline-row">
+                <div className="edu-top">
+                  <span className="spec-title">{edu.institution}</span>
+                  <span className="edu-score">{edu.score}</span>
+                </div>
+                <div className="edu-sub">
+                  <span>{edu.degree}</span>
+                  <span>{edu.period}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
